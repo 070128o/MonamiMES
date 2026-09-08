@@ -39,7 +39,6 @@
             menuStripMain.Size = new Size(800, 24);
             menuStripMain.TabIndex = 1;
             menuStripMain.Text = "menuStrip1";
-            menuStripMain.ItemClicked += this.menuStrip1_ItemClicked;
             // 
             // statusStripMain
             // 
@@ -62,7 +61,6 @@
             StartPosition = FormStartPosition.CenterScreen;
             Text = "모나미153_MES";
             WindowState = FormWindowState.Maximized;
-            Load += this.MainMdiForm_Load;
             ResumeLayout(false);
             PerformLayout();
         }
