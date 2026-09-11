@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace MonanisMes.WinForms.Models {
+namespace MonamiMes.WinForms.Models {
 
     ///<summary>
     ///공통코드 CommonCode 테이블과 1:1 매핑되는 데이터 전달 객체(DTO)

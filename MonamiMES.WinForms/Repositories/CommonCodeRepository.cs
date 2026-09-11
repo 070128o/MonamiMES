@@ -1,6 +1,5 @@
 ﻿using Microsoft.Data.SqlClient;
 using MonamiMes.WinForms.Models;
-using MonanisMes.WinForms.Models;
 using System;
 using System.Collections.Generic;
 
