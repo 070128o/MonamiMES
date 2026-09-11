@@ -14,5 +14,32 @@ namespace MonamiMes.WinForms.UI
         {
             InitializeComponent();
         }
+
+        private void menuStripMain_ItemClicked(object sender, ToolStripItemClickedEventArgs e)
+        {
+
+        }
+
+        /// <summary>
+        /// [기준정보관리 > 공통코드 관리] 메뉴 클릭 시, 공통코드 관리 화면을
+        /// MDI 자식 폼으로 엽니다. 이미 열려있는 경우 새로 만들지 않고 활성화만 합니다.
+        /// </summary>
+        private void menuCommonCode_Click(object sender, EventArgs e)
+        {
+            // MDI 자식 폼 중복 생성 방지: 이미 열려있는 FormCommonCode 창이 있는지 확인
+            foreach (Form childForm in this.MdiChildren)
+            {
+                if (childForm is FormCommonCode)
+                {
+                    childForm.Activate();
+                    return;
+                }
+            }
+
+            // 열려있지 않다면 새로 생성하여 MDI 자식으로 표시
+            var formCommonCode = new FormCommonCode();
+            formCommonCode.MdiParent = this;
+            formCommonCode.Show();
+        }
     }
 }

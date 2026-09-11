@@ -30,15 +30,20 @@
         {
             menuStripMain = new MenuStrip();
             statusStripMain = new StatusStrip();
+            menuMasterDate = new ToolStripMenuItem();
+            menuCommonCode = new ToolStripMenuItem();
+            menuStripMain.SuspendLayout();
             SuspendLayout();
             // 
             // menuStripMain
             // 
+            menuStripMain.Items.AddRange(new ToolStripItem[] { menuMasterDate });
             menuStripMain.Location = new Point(0, 0);
             menuStripMain.Name = "menuStripMain";
             menuStripMain.Size = new Size(800, 24);
             menuStripMain.TabIndex = 1;
             menuStripMain.Text = "menuStrip1";
+            menuStripMain.ItemClicked += menuStripMain_ItemClicked;
             // 
             // statusStripMain
             // 
@@ -47,6 +52,20 @@
             statusStripMain.Size = new Size(800, 22);
             statusStripMain.TabIndex = 2;
             statusStripMain.Text = "statusStrip1";
+            // 
+            // menuMasterDate
+            // 
+            menuMasterDate.DropDownItems.AddRange(new ToolStripItem[] { menuCommonCode });
+            menuMasterDate.Name = "menuMasterDate";
+            menuMasterDate.Size = new Size(95, 20);
+            menuMasterDate.Text = "기준정보 관리";
+            // 
+            // menuCommonCode
+            // 
+            menuCommonCode.Name = "menuCommonCode";
+            menuCommonCode.Size = new Size(180, 22);
+            menuCommonCode.Text = "공통코드 관리";
+            menuCommonCode.Click += menuCommonCode_Click;
             // 
             // MainMdiForm
             // 
@@ -61,6 +80,8 @@
             StartPosition = FormStartPosition.CenterScreen;
             Text = "모나미153_MES";
             WindowState = FormWindowState.Maximized;
+            menuStripMain.ResumeLayout(false);
+            menuStripMain.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -69,5 +90,7 @@
 
         private MenuStrip menuStripMain;
         private StatusStrip statusStripMain;
+        private ToolStripMenuItem menuMasterDate;
+        private ToolStripMenuItem menuCommonCode;
     }
 }

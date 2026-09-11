@@ -10,6 +10,6 @@
         ///데이터베이스 연결 문자열
         ///</summary>
         public const string ConnectionString =
-            "Server=localhost;Database=MonamiMesDb; security=True;TrustServerCertificate=True;";
+            "Server=localhost;Database=MonamiMesDb;Integrated Security=True;TrustServerCertificate=True;";
     }
 }
