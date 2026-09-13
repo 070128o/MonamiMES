@@ -59,5 +59,22 @@ namespace MonamiMes.WinForms.UI
             formItemMaster.MdiParent = this;
             formItemMaster.Show();
         }
+
+        private void menuProcessMaster_Click(object sender, EventArgs e)
+        {
+            // MDI 자식 폼 중복 생성 방지
+            foreach (Form childForm in this.MdiChildren)
+            {
+                if (childForm is FormProcessMaster)
+                {
+                    childForm.Activate();
+                    return;
+                }
+            }
+
+            var formProcessMaster = new FormProcessMaster();
+            formProcessMaster.MdiParent = this;
+            formProcessMaster.Show();
+        }
     }
 }

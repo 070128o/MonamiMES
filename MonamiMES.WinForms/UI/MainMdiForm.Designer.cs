@@ -31,8 +31,9 @@
             menuStripMain = new MenuStrip();
             menuMasterDate = new ToolStripMenuItem();
             menuCommonCode = new ToolStripMenuItem();
-            statusStripMain = new StatusStrip();
             menuItemMaster = new ToolStripMenuItem();
+            statusStripMain = new StatusStrip();
+            menuProcessMaster = new ToolStripMenuItem();
             menuStripMain.SuspendLayout();
             SuspendLayout();
             // 
@@ -55,11 +56,18 @@
             // 
             // menuCommonCode
             // 
-            menuCommonCode.DropDownItems.AddRange(new ToolStripItem[] { menuItemMaster });
+            menuCommonCode.DropDownItems.AddRange(new ToolStripItem[] { menuItemMaster, menuProcessMaster });
             menuCommonCode.Name = "menuCommonCode";
             menuCommonCode.Size = new Size(180, 22);
             menuCommonCode.Text = "공통코드 관리";
             menuCommonCode.Click += menuCommonCode_Click;
+            // 
+            // menuItemMaster
+            // 
+            menuItemMaster.Name = "menuItemMaster";
+            menuItemMaster.Size = new Size(180, 22);
+            menuItemMaster.Text = "품목정보 관리";
+            menuItemMaster.Click += menuItemMaster_Click;
             // 
             // statusStripMain
             // 
@@ -69,12 +77,12 @@
             statusStripMain.TabIndex = 2;
             statusStripMain.Text = "statusStrip1";
             // 
-            // menuItemMaster
+            // menuProcessMaster
             // 
-            menuItemMaster.Name = "menuItemMaster";
-            menuItemMaster.Size = new Size(180, 22);
-            menuItemMaster.Text = "품목정보 관리";
-            menuItemMaster.Click += menuItemMaster_Click;
+            menuProcessMaster.Name = "menuProcessMaster";
+            menuProcessMaster.Size = new Size(180, 22);
+            menuProcessMaster.Text = "공정정보 관리";
+            menuProcessMaster.Click += menuProcessMaster_Click;
             // 
             // MainMdiForm
             // 
@@ -102,5 +110,6 @@
         private ToolStripMenuItem menuMasterDate;
         private ToolStripMenuItem menuCommonCode;
         private ToolStripMenuItem menuItemMaster;
+        private ToolStripMenuItem menuProcessMaster;
     }
 }
