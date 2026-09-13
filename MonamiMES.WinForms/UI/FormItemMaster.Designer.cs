@@ -29,19 +29,19 @@
         private void InitializeComponent()
         {
             grpItemInput = new GroupBox();
+            btnClearInput = new Button();
+            btnSaveItem = new Button();
+            chkUseYn = new CheckBox();
+            numSafetyStock = new NumericUpDown();
+            label4 = new Label();
+            txtUnit = new TextBox();
+            label3 = new Label();
             cmbItemType = new ComboBox();
             label2 = new Label();
             txtItemName = new TextBox();
             품목명 = new Label();
             txtItemCode = new TextBox();
             label1 = new Label();
-            label3 = new Label();
-            txtUnit = new TextBox();
-            label4 = new Label();
-            numSafetyStock = new NumericUpDown();
-            chkUseYn = new CheckBox();
-            btnSaveItem = new Button();
-            btnClearInput = new Button();
             dgvItemList = new DataGridView();
             grpItemInput.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numSafetyStock).BeginInit();
@@ -70,6 +70,74 @@
             grpItemInput.TabIndex = 0;
             grpItemInput.TabStop = false;
             grpItemInput.Text = "품목 입력";
+            // 
+            // btnClearInput
+            // 
+            btnClearInput.Location = new Point(754, 66);
+            btnClearInput.Name = "btnClearInput";
+            btnClearInput.Size = new Size(75, 23);
+            btnClearInput.TabIndex = 12;
+            btnClearInput.Text = "초기화";
+            btnClearInput.UseVisualStyleBackColor = true;
+            btnClearInput.Click += btnClearInput_Click;
+            // 
+            // btnSaveItem
+            // 
+            btnSaveItem.Location = new Point(754, 37);
+            btnSaveItem.Name = "btnSaveItem";
+            btnSaveItem.Size = new Size(75, 23);
+            btnSaveItem.TabIndex = 11;
+            btnSaveItem.Text = "저장";
+            btnSaveItem.UseVisualStyleBackColor = true;
+            btnSaveItem.Click += btnSaveItem_Click;
+            // 
+            // chkUseYn
+            // 
+            chkUseYn.AutoSize = true;
+            chkUseYn.Checked = true;
+            chkUseYn.CheckState = CheckState.Checked;
+            chkUseYn.Location = new Point(496, 72);
+            chkUseYn.Name = "chkUseYn";
+            chkUseYn.Size = new Size(62, 19);
+            chkUseYn.TabIndex = 10;
+            chkUseYn.Text = "사용함";
+            chkUseYn.UseVisualStyleBackColor = true;
+            // 
+            // numSafetyStock
+            // 
+            numSafetyStock.Location = new Point(552, 27);
+            numSafetyStock.Maximum = new decimal(new int[] { 99999, 0, 0, 0 });
+            numSafetyStock.Name = "numSafetyStock";
+            numSafetyStock.Size = new Size(120, 23);
+            numSafetyStock.TabIndex = 9;
+            // 
+            // label4
+            // 
+            label4.AutoSize = true;
+            label4.Location = new Point(491, 29);
+            label4.Name = "label4";
+            label4.Size = new Size(55, 15);
+            label4.TabIndex = 8;
+            label4.Text = "안전재고";
+            label4.Click += label4_Click;
+            // 
+            // txtUnit
+            // 
+            txtUnit.Location = new Point(326, 67);
+            txtUnit.Name = "txtUnit";
+            txtUnit.Size = new Size(100, 23);
+            txtUnit.TabIndex = 7;
+            txtUnit.Text = "EA";
+            txtUnit.TextChanged += textBox1_TextChanged;
+            // 
+            // label3
+            // 
+            label3.AutoSize = true;
+            label3.Location = new Point(265, 70);
+            label3.Name = "label3";
+            label3.Size = new Size(55, 15);
+            label3.TabIndex = 6;
+            label3.Text = "수량단위";
             // 
             // cmbItemType
             // 
@@ -122,72 +190,6 @@
             label1.Text = "품목코드";
             label1.Click += label1_Click;
             // 
-            // label3
-            // 
-            label3.AutoSize = true;
-            label3.Location = new Point(265, 70);
-            label3.Name = "label3";
-            label3.Size = new Size(55, 15);
-            label3.TabIndex = 6;
-            label3.Text = "수량단위";
-            // 
-            // txtUnit
-            // 
-            txtUnit.Location = new Point(326, 67);
-            txtUnit.Name = "txtUnit";
-            txtUnit.Size = new Size(100, 23);
-            txtUnit.TabIndex = 7;
-            txtUnit.Text = "EA";
-            txtUnit.TextChanged += textBox1_TextChanged;
-            // 
-            // label4
-            // 
-            label4.AutoSize = true;
-            label4.Location = new Point(491, 29);
-            label4.Name = "label4";
-            label4.Size = new Size(55, 15);
-            label4.TabIndex = 8;
-            label4.Text = "안전재고";
-            label4.Click += label4_Click;
-            // 
-            // numSafetyStock
-            // 
-            numSafetyStock.Location = new Point(552, 27);
-            numSafetyStock.Maximum = new decimal(new int[] { 99999, 0, 0, 0 });
-            numSafetyStock.Name = "numSafetyStock";
-            numSafetyStock.Size = new Size(120, 23);
-            numSafetyStock.TabIndex = 9;
-            // 
-            // chkUseYn
-            // 
-            chkUseYn.AutoSize = true;
-            chkUseYn.Checked = true;
-            chkUseYn.CheckState = CheckState.Checked;
-            chkUseYn.Location = new Point(496, 72);
-            chkUseYn.Name = "chkUseYn";
-            chkUseYn.Size = new Size(62, 19);
-            chkUseYn.TabIndex = 10;
-            chkUseYn.Text = "사용함";
-            chkUseYn.UseVisualStyleBackColor = true;
-            // 
-            // btnSaveItem
-            // 
-            btnSaveItem.Location = new Point(754, 37);
-            btnSaveItem.Name = "btnSaveItem";
-            btnSaveItem.Size = new Size(75, 23);
-            btnSaveItem.TabIndex = 11;
-            btnSaveItem.Text = "저장";
-            btnSaveItem.UseVisualStyleBackColor = true;
-            // 
-            // btnClearInput
-            // 
-            btnClearInput.Location = new Point(754, 66);
-            btnClearInput.Name = "btnClearInput";
-            btnClearInput.Size = new Size(75, 23);
-            btnClearInput.TabIndex = 12;
-            btnClearInput.Text = "초기화";
-            btnClearInput.UseVisualStyleBackColor = true;
-            // 
             // dgvItemList
             // 
             dgvItemList.AllowUserToAddRows = false;
@@ -215,6 +217,7 @@
             Name = "FormItemMaster";
             StartPosition = FormStartPosition.CenterParent;
             Text = "품목정보 관리";
+            Load += FormItemMaster_Load_1;
             grpItemInput.ResumeLayout(false);
             grpItemInput.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)numSafetyStock).EndInit();

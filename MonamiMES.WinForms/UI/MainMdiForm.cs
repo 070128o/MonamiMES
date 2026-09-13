@@ -41,5 +41,23 @@ namespace MonamiMes.WinForms.UI
             formCommonCode.MdiParent = this;
             formCommonCode.Show();
         }
+
+        private void menuItemMaster_Click(object sender, EventArgs e)
+        {
+            // MDI 자식 폼 중복 생성 방지: 이미 열려있는 FormItemMaster 창이 있는지 확인
+            foreach (Form childForm in this.MdiChildren)
+            {
+                if (childForm is FormItemMaster)
+                {
+                    childForm.Activate();
+                    return;
+                }
+            }
+
+            // 열려있지 않다면 새로 생성하여 MDI 자식으로 표시
+            var formItemMaster = new FormItemMaster();
+            formItemMaster.MdiParent = this;
+            formItemMaster.Show();
+        }
     }
 }

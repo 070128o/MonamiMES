@@ -29,9 +29,10 @@
         private void InitializeComponent()
         {
             menuStripMain = new MenuStrip();
-            statusStripMain = new StatusStrip();
             menuMasterDate = new ToolStripMenuItem();
             menuCommonCode = new ToolStripMenuItem();
+            statusStripMain = new StatusStrip();
+            menuItemMaster = new ToolStripMenuItem();
             menuStripMain.SuspendLayout();
             SuspendLayout();
             // 
@@ -45,14 +46,6 @@
             menuStripMain.Text = "menuStrip1";
             menuStripMain.ItemClicked += menuStripMain_ItemClicked;
             // 
-            // statusStripMain
-            // 
-            statusStripMain.Location = new Point(0, 428);
-            statusStripMain.Name = "statusStripMain";
-            statusStripMain.Size = new Size(800, 22);
-            statusStripMain.TabIndex = 2;
-            statusStripMain.Text = "statusStrip1";
-            // 
             // menuMasterDate
             // 
             menuMasterDate.DropDownItems.AddRange(new ToolStripItem[] { menuCommonCode });
@@ -62,10 +55,26 @@
             // 
             // menuCommonCode
             // 
+            menuCommonCode.DropDownItems.AddRange(new ToolStripItem[] { menuItemMaster });
             menuCommonCode.Name = "menuCommonCode";
             menuCommonCode.Size = new Size(180, 22);
             menuCommonCode.Text = "공통코드 관리";
             menuCommonCode.Click += menuCommonCode_Click;
+            // 
+            // statusStripMain
+            // 
+            statusStripMain.Location = new Point(0, 428);
+            statusStripMain.Name = "statusStripMain";
+            statusStripMain.Size = new Size(800, 22);
+            statusStripMain.TabIndex = 2;
+            statusStripMain.Text = "statusStrip1";
+            // 
+            // menuItemMaster
+            // 
+            menuItemMaster.Name = "menuItemMaster";
+            menuItemMaster.Size = new Size(180, 22);
+            menuItemMaster.Text = "품목정보 관리";
+            menuItemMaster.Click += menuItemMaster_Click;
             // 
             // MainMdiForm
             // 
@@ -92,5 +101,6 @@
         private StatusStrip statusStripMain;
         private ToolStripMenuItem menuMasterDate;
         private ToolStripMenuItem menuCommonCode;
+        private ToolStripMenuItem menuItemMaster;
     }
 }

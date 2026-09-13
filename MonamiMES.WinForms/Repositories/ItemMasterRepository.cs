@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Security.Cryptography;
 using Microsoft.Data.SqlClient;
 using MonamiMes.WinForms.Models;
 
@@ -20,10 +19,10 @@ namespace MonamiMes.WinForms.Repositories
             var resultList = new List<ItemMasterDto>();
 
             const string query = @"
-                SELECT ItemId, ItemCode, ItemName, ItemTypem Unit, SafetyStock, UseYn, CreatedDate
+                SELECT ItemId, ItemCode, ItemName, ItemType, Unit, SafetyStock, UseYn, CreatedDate
                 FROM dbo.ItemMaster
                 WHERE UseYn = 'Y'
-                ORDER BY ItemCode";
+                ORDER BY ItemCode;";
 
             using (var connection = new SqlConnection(DbConfig.ConnectionString))
             using (var command = new SqlCommand(query, connection))
