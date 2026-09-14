@@ -32,8 +32,9 @@
             menuMasterDate = new ToolStripMenuItem();
             menuCommonCode = new ToolStripMenuItem();
             menuItemMaster = new ToolStripMenuItem();
-            statusStripMain = new StatusStrip();
             menuProcessMaster = new ToolStripMenuItem();
+            menuEquipmentMaster = new ToolStripMenuItem();
+            statusStripMain = new StatusStrip();
             menuStripMain.SuspendLayout();
             SuspendLayout();
             // 
@@ -56,7 +57,7 @@
             // 
             // menuCommonCode
             // 
-            menuCommonCode.DropDownItems.AddRange(new ToolStripItem[] { menuItemMaster, menuProcessMaster });
+            menuCommonCode.DropDownItems.AddRange(new ToolStripItem[] { menuItemMaster, menuProcessMaster, menuEquipmentMaster });
             menuCommonCode.Name = "menuCommonCode";
             menuCommonCode.Size = new Size(180, 22);
             menuCommonCode.Text = "공통코드 관리";
@@ -69,6 +70,20 @@
             menuItemMaster.Text = "품목정보 관리";
             menuItemMaster.Click += menuItemMaster_Click;
             // 
+            // menuProcessMaster
+            // 
+            menuProcessMaster.Name = "menuProcessMaster";
+            menuProcessMaster.Size = new Size(180, 22);
+            menuProcessMaster.Text = "공정정보 관리";
+            menuProcessMaster.Click += menuProcessMaster_Click;
+            // 
+            // menuEquipmentMaster
+            // 
+            menuEquipmentMaster.Name = "menuEquipmentMaster";
+            menuEquipmentMaster.Size = new Size(180, 22);
+            menuEquipmentMaster.Text = "설비정보 관리";
+            menuEquipmentMaster.Click += menuEquipmentMaster_Click;
+            // 
             // statusStripMain
             // 
             statusStripMain.Location = new Point(0, 428);
@@ -76,13 +91,6 @@
             statusStripMain.Size = new Size(800, 22);
             statusStripMain.TabIndex = 2;
             statusStripMain.Text = "statusStrip1";
-            // 
-            // menuProcessMaster
-            // 
-            menuProcessMaster.Name = "menuProcessMaster";
-            menuProcessMaster.Size = new Size(180, 22);
-            menuProcessMaster.Text = "공정정보 관리";
-            menuProcessMaster.Click += menuProcessMaster_Click;
             // 
             // MainMdiForm
             // 
@@ -111,5 +119,6 @@
         private ToolStripMenuItem menuCommonCode;
         private ToolStripMenuItem menuItemMaster;
         private ToolStripMenuItem menuProcessMaster;
+        private ToolStripMenuItem menuEquipmentMaster;
     }
 }
