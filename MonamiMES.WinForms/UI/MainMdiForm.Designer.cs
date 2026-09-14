@@ -50,14 +50,13 @@
             // 
             // menuMasterDate
             // 
-            menuMasterDate.DropDownItems.AddRange(new ToolStripItem[] { menuCommonCode });
+            menuMasterDate.DropDownItems.AddRange(new ToolStripItem[] { menuCommonCode, menuItemMaster, menuProcessMaster, menuEquipmentMaster });
             menuMasterDate.Name = "menuMasterDate";
             menuMasterDate.Size = new Size(95, 20);
             menuMasterDate.Text = "기준정보 관리";
             // 
             // menuCommonCode
             // 
-            menuCommonCode.DropDownItems.AddRange(new ToolStripItem[] { menuItemMaster, menuProcessMaster, menuEquipmentMaster });
             menuCommonCode.Name = "menuCommonCode";
             menuCommonCode.Size = new Size(180, 22);
             menuCommonCode.Text = "공통코드 관리";
@@ -66,21 +65,21 @@
             // menuItemMaster
             // 
             menuItemMaster.Name = "menuItemMaster";
-            menuItemMaster.Size = new Size(180, 22);
+            menuItemMaster.Size = new Size(150, 22);
             menuItemMaster.Text = "품목정보 관리";
             menuItemMaster.Click += menuItemMaster_Click;
             // 
             // menuProcessMaster
             // 
             menuProcessMaster.Name = "menuProcessMaster";
-            menuProcessMaster.Size = new Size(180, 22);
+            menuProcessMaster.Size = new Size(150, 22);
             menuProcessMaster.Text = "공정정보 관리";
             menuProcessMaster.Click += menuProcessMaster_Click;
             // 
             // menuEquipmentMaster
             // 
             menuEquipmentMaster.Name = "menuEquipmentMaster";
-            menuEquipmentMaster.Size = new Size(180, 22);
+            menuEquipmentMaster.Size = new Size(150, 22);
             menuEquipmentMaster.Text = "설비정보 관리";
             menuEquipmentMaster.Click += menuEquipmentMaster_Click;
             // 
