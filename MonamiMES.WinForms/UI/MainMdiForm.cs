@@ -150,5 +150,22 @@ namespace MonamiMes.WinForms.UI
             formWorkOrder.MdiParent = this;
             formWorkOrder.Show();
         }
+
+        private void menuInjectionResult_Click(object sender, EventArgs e)
+        {
+            // MDI 자식 폼 중복 생성 방지
+            foreach (Form childForm in this.MdiChildren)
+            {
+                if (childForm is FormInjectionResult)
+                {
+                    childForm.Activate();
+                    return;
+                }
+            }
+
+            var formInjectionResult = new FormInjectionResult();
+            formInjectionResult.MdiParent = this;
+            formInjectionResult.Show();
+        }
     }
 }

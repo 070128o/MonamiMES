@@ -36,9 +36,10 @@
             menuEquipmentMaster = new ToolStripMenuItem();
             menuDefectTypeMaster = new ToolStripMenuItem();
             menuUserMaster = new ToolStripMenuItem();
-            statusStripMain = new StatusStrip();
             menuProcessManagement = new ToolStripMenuItem();
             menuWorkOrder = new ToolStripMenuItem();
+            statusStripMain = new StatusStrip();
+            menuInjectionResult = new ToolStripMenuItem();
             menuStripMain.SuspendLayout();
             SuspendLayout();
             // 
@@ -62,56 +63,48 @@
             // menuCommonCode
             // 
             menuCommonCode.Name = "menuCommonCode";
-            menuCommonCode.Size = new Size(180, 22);
+            menuCommonCode.Size = new Size(150, 22);
             menuCommonCode.Text = "공통코드 관리";
             menuCommonCode.Click += menuCommonCode_Click;
             // 
             // menuItemMaster
             // 
             menuItemMaster.Name = "menuItemMaster";
-            menuItemMaster.Size = new Size(180, 22);
+            menuItemMaster.Size = new Size(150, 22);
             menuItemMaster.Text = "품목정보 관리";
             menuItemMaster.Click += menuItemMaster_Click;
             // 
             // menuProcessMaster
             // 
             menuProcessMaster.Name = "menuProcessMaster";
-            menuProcessMaster.Size = new Size(180, 22);
+            menuProcessMaster.Size = new Size(150, 22);
             menuProcessMaster.Text = "공정정보 관리";
             menuProcessMaster.Click += menuProcessMaster_Click;
             // 
             // menuEquipmentMaster
             // 
             menuEquipmentMaster.Name = "menuEquipmentMaster";
-            menuEquipmentMaster.Size = new Size(180, 22);
+            menuEquipmentMaster.Size = new Size(150, 22);
             menuEquipmentMaster.Text = "설비정보 관리";
             menuEquipmentMaster.Click += menuEquipmentMaster_Click;
             // 
             // menuDefectTypeMaster
             // 
             menuDefectTypeMaster.Name = "menuDefectTypeMaster";
-            menuDefectTypeMaster.Size = new Size(180, 22);
+            menuDefectTypeMaster.Size = new Size(150, 22);
             menuDefectTypeMaster.Text = "불량유형 관리";
             menuDefectTypeMaster.Click += menuDefectTypeMaster_Click;
             // 
             // menuUserMaster
             // 
             menuUserMaster.Name = "menuUserMaster";
-            menuUserMaster.Size = new Size(180, 22);
+            menuUserMaster.Size = new Size(150, 22);
             menuUserMaster.Text = "사용자 관리";
             menuUserMaster.Click += menuUserMaster_Click;
             // 
-            // statusStripMain
-            // 
-            statusStripMain.Location = new Point(0, 428);
-            statusStripMain.Name = "statusStripMain";
-            statusStripMain.Size = new Size(800, 22);
-            statusStripMain.TabIndex = 2;
-            statusStripMain.Text = "statusStrip1";
-            // 
             // menuProcessManagement
             // 
-            menuProcessManagement.DropDownItems.AddRange(new ToolStripItem[] { menuWorkOrder });
+            menuProcessManagement.DropDownItems.AddRange(new ToolStripItem[] { menuWorkOrder, menuInjectionResult });
             menuProcessManagement.Name = "menuProcessManagement";
             menuProcessManagement.Size = new Size(67, 20);
             menuProcessManagement.Text = "공정관리";
@@ -123,6 +116,21 @@
             menuWorkOrder.Size = new Size(180, 22);
             menuWorkOrder.Text = "작업지시 관리";
             menuWorkOrder.Click += menuWorkOrder_Click;
+            // 
+            // statusStripMain
+            // 
+            statusStripMain.Location = new Point(0, 428);
+            statusStripMain.Name = "statusStripMain";
+            statusStripMain.Size = new Size(800, 22);
+            statusStripMain.TabIndex = 2;
+            statusStripMain.Text = "statusStrip1";
+            // 
+            // menuInjectionResult
+            // 
+            menuInjectionResult.Name = "menuInjectionResult";
+            menuInjectionResult.Size = new Size(180, 22);
+            menuInjectionResult.Text = "사출실적 등록";
+            menuInjectionResult.Click += menuInjectionResult_Click;
             // 
             // MainMdiForm
             // 
@@ -156,5 +164,6 @@
         private ToolStripMenuItem menuUserMaster;
         private ToolStripMenuItem menuProcessManagement;
         private ToolStripMenuItem menuWorkOrder;
+        private ToolStripMenuItem menuInjectionResult;
     }
 }
