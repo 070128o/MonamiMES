@@ -94,5 +94,22 @@ namespace MonamiMes.WinForms.UI
             formEquipmentMaster.Show();
 
         }
+
+        private void menuDefectTypeMaster_Click(object sender, EventArgs e)
+        {
+            // MDI 자식 폼 중복 생성 방지
+            foreach (Form childForm in this.MdiChildren)
+            {
+                if (childForm is FormDefectTypeMaster)
+                {
+                    childForm.Activate();
+                    return;
+                }
+            }
+
+            var formDefectTypeMaster = new FormDefectTypeMaster();
+            formDefectTypeMaster.MdiParent = this;
+            formDefectTypeMaster.Show();
+        }
     }
 }
