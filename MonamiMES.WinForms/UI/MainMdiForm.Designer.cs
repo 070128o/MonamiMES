@@ -35,14 +35,16 @@
             menuProcessMaster = new ToolStripMenuItem();
             menuEquipmentMaster = new ToolStripMenuItem();
             menuDefectTypeMaster = new ToolStripMenuItem();
-            statusStripMain = new StatusStrip();
             menuUserMaster = new ToolStripMenuItem();
+            statusStripMain = new StatusStrip();
+            menuProcessManagement = new ToolStripMenuItem();
+            menuWorkOrder = new ToolStripMenuItem();
             menuStripMain.SuspendLayout();
             SuspendLayout();
             // 
             // menuStripMain
             // 
-            menuStripMain.Items.AddRange(new ToolStripItem[] { menuMasterDate });
+            menuStripMain.Items.AddRange(new ToolStripItem[] { menuMasterDate, menuProcessManagement });
             menuStripMain.Location = new Point(0, 0);
             menuStripMain.Name = "menuStripMain";
             menuStripMain.Size = new Size(800, 24);
@@ -54,8 +56,8 @@
             // 
             menuMasterDate.DropDownItems.AddRange(new ToolStripItem[] { menuCommonCode, menuItemMaster, menuProcessMaster, menuEquipmentMaster, menuDefectTypeMaster, menuUserMaster });
             menuMasterDate.Name = "menuMasterDate";
-            menuMasterDate.Size = new Size(95, 20);
-            menuMasterDate.Text = "기준정보 관리";
+            menuMasterDate.Size = new Size(91, 20);
+            menuMasterDate.Text = "기준정보관리";
             // 
             // menuCommonCode
             // 
@@ -92,6 +94,13 @@
             menuDefectTypeMaster.Text = "불량유형 관리";
             menuDefectTypeMaster.Click += menuDefectTypeMaster_Click;
             // 
+            // menuUserMaster
+            // 
+            menuUserMaster.Name = "menuUserMaster";
+            menuUserMaster.Size = new Size(180, 22);
+            menuUserMaster.Text = "사용자 관리";
+            menuUserMaster.Click += menuUserMaster_Click;
+            // 
             // statusStripMain
             // 
             statusStripMain.Location = new Point(0, 428);
@@ -100,12 +109,20 @@
             statusStripMain.TabIndex = 2;
             statusStripMain.Text = "statusStrip1";
             // 
-            // menuUserMaster
+            // menuProcessManagement
             // 
-            menuUserMaster.Name = "menuUserMaster";
-            menuUserMaster.Size = new Size(180, 22);
-            menuUserMaster.Text = "사용자 관리";
-            menuUserMaster.Click += menuUserMaster_Click;
+            menuProcessManagement.DropDownItems.AddRange(new ToolStripItem[] { menuWorkOrder });
+            menuProcessManagement.Name = "menuProcessManagement";
+            menuProcessManagement.Size = new Size(67, 20);
+            menuProcessManagement.Text = "공정관리";
+            menuProcessManagement.Click += menuProcessManagement_Click;
+            // 
+            // menuWorkOrder
+            // 
+            menuWorkOrder.Name = "menuWorkOrder";
+            menuWorkOrder.Size = new Size(180, 22);
+            menuWorkOrder.Text = "작업지시 관리";
+            menuWorkOrder.Click += menuWorkOrder_Click;
             // 
             // MainMdiForm
             // 
@@ -137,5 +154,7 @@
         private ToolStripMenuItem menuEquipmentMaster;
         private ToolStripMenuItem menuDefectTypeMaster;
         private ToolStripMenuItem menuUserMaster;
+        private ToolStripMenuItem menuProcessManagement;
+        private ToolStripMenuItem menuWorkOrder;
     }
 }

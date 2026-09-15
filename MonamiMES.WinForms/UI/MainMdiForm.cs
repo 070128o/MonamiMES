@@ -128,5 +128,27 @@ namespace MonamiMes.WinForms.UI
             formUserMaster.MdiParent = this;
             formUserMaster.Show();
         }
+
+        private void menuProcessManagement_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void menuWorkOrder_Click(object sender, EventArgs e)
+        {
+            // MDI 자식 폼 중복 생성 방지
+            foreach (Form childForm in this.MdiChildren)
+            {
+                if (childForm is FormWorkOrder)
+                {
+                    childForm.Activate();
+                    return;
+                }
+            }
+
+            var formWorkOrder = new FormWorkOrder();
+            formWorkOrder.MdiParent = this;
+            formWorkOrder.Show();
+        }
     }
 }
