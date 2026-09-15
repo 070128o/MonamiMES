@@ -34,8 +34,9 @@
             menuItemMaster = new ToolStripMenuItem();
             menuProcessMaster = new ToolStripMenuItem();
             menuEquipmentMaster = new ToolStripMenuItem();
-            statusStripMain = new StatusStrip();
             menuDefectTypeMaster = new ToolStripMenuItem();
+            statusStripMain = new StatusStrip();
+            menuUserMaster = new ToolStripMenuItem();
             menuStripMain.SuspendLayout();
             SuspendLayout();
             // 
@@ -51,7 +52,7 @@
             // 
             // menuMasterDate
             // 
-            menuMasterDate.DropDownItems.AddRange(new ToolStripItem[] { menuCommonCode, menuItemMaster, menuProcessMaster, menuEquipmentMaster, menuDefectTypeMaster });
+            menuMasterDate.DropDownItems.AddRange(new ToolStripItem[] { menuCommonCode, menuItemMaster, menuProcessMaster, menuEquipmentMaster, menuDefectTypeMaster, menuUserMaster });
             menuMasterDate.Name = "menuMasterDate";
             menuMasterDate.Size = new Size(95, 20);
             menuMasterDate.Text = "기준정보 관리";
@@ -84,6 +85,13 @@
             menuEquipmentMaster.Text = "설비정보 관리";
             menuEquipmentMaster.Click += menuEquipmentMaster_Click;
             // 
+            // menuDefectTypeMaster
+            // 
+            menuDefectTypeMaster.Name = "menuDefectTypeMaster";
+            menuDefectTypeMaster.Size = new Size(180, 22);
+            menuDefectTypeMaster.Text = "불량유형 관리";
+            menuDefectTypeMaster.Click += menuDefectTypeMaster_Click;
+            // 
             // statusStripMain
             // 
             statusStripMain.Location = new Point(0, 428);
@@ -92,12 +100,12 @@
             statusStripMain.TabIndex = 2;
             statusStripMain.Text = "statusStrip1";
             // 
-            // menuDefectTypeMaster
+            // menuUserMaster
             // 
-            menuDefectTypeMaster.Name = "menuDefectTypeMaster";
-            menuDefectTypeMaster.Size = new Size(180, 22);
-            menuDefectTypeMaster.Text = "불량유형 관리";
-            menuDefectTypeMaster.Click += menuDefectTypeMaster_Click;
+            menuUserMaster.Name = "menuUserMaster";
+            menuUserMaster.Size = new Size(180, 22);
+            menuUserMaster.Text = "사용자 관리";
+            menuUserMaster.Click += menuUserMaster_Click;
             // 
             // MainMdiForm
             // 
@@ -128,5 +136,6 @@
         private ToolStripMenuItem menuProcessMaster;
         private ToolStripMenuItem menuEquipmentMaster;
         private ToolStripMenuItem menuDefectTypeMaster;
+        private ToolStripMenuItem menuUserMaster;
     }
 }
