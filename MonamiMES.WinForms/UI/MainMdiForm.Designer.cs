@@ -38,8 +38,9 @@
             menuUserMaster = new ToolStripMenuItem();
             menuProcessManagement = new ToolStripMenuItem();
             menuWorkOrder = new ToolStripMenuItem();
-            statusStripMain = new StatusStrip();
             menuInjectionResult = new ToolStripMenuItem();
+            statusStripMain = new StatusStrip();
+            menuAssemblyResult = new ToolStripMenuItem();
             menuStripMain.SuspendLayout();
             SuspendLayout();
             // 
@@ -104,7 +105,7 @@
             // 
             // menuProcessManagement
             // 
-            menuProcessManagement.DropDownItems.AddRange(new ToolStripItem[] { menuWorkOrder, menuInjectionResult });
+            menuProcessManagement.DropDownItems.AddRange(new ToolStripItem[] { menuWorkOrder, menuInjectionResult, menuAssemblyResult });
             menuProcessManagement.Name = "menuProcessManagement";
             menuProcessManagement.Size = new Size(67, 20);
             menuProcessManagement.Text = "공정관리";
@@ -117,6 +118,13 @@
             menuWorkOrder.Text = "작업지시 관리";
             menuWorkOrder.Click += menuWorkOrder_Click;
             // 
+            // menuInjectionResult
+            // 
+            menuInjectionResult.Name = "menuInjectionResult";
+            menuInjectionResult.Size = new Size(180, 22);
+            menuInjectionResult.Text = "사출실적 등록";
+            menuInjectionResult.Click += menuInjectionResult_Click;
+            // 
             // statusStripMain
             // 
             statusStripMain.Location = new Point(0, 428);
@@ -125,12 +133,12 @@
             statusStripMain.TabIndex = 2;
             statusStripMain.Text = "statusStrip1";
             // 
-            // menuInjectionResult
+            // menuAssemblyResult
             // 
-            menuInjectionResult.Name = "menuInjectionResult";
-            menuInjectionResult.Size = new Size(180, 22);
-            menuInjectionResult.Text = "사출실적 등록";
-            menuInjectionResult.Click += menuInjectionResult_Click;
+            menuAssemblyResult.Name = "menuAssemblyResult";
+            menuAssemblyResult.Size = new Size(180, 22);
+            menuAssemblyResult.Text = "조립/검사실적 등록";
+            menuAssemblyResult.Click += menuAssemblyResult_Click;
             // 
             // MainMdiForm
             // 
@@ -165,5 +173,6 @@
         private ToolStripMenuItem menuProcessManagement;
         private ToolStripMenuItem menuWorkOrder;
         private ToolStripMenuItem menuInjectionResult;
+        private ToolStripMenuItem menuAssemblyResult;
     }
 }
