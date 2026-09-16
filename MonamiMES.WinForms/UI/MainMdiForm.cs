@@ -232,5 +232,21 @@ namespace MonamiMes.WinForms.UI
             formLotSearch.MdiParent = this;
             formLotSearch.Show();
         }
+
+        private void menuItemBOM_Click(object sender, EventArgs e)
+        {
+            foreach (Form childForm in this.MdiChildren)
+            {
+                if (childForm is FormItemBOM)
+                {
+                    childForm.Activate();
+                    return;
+                }
+            }
+
+            var formItemBOM = new FormItemBOM();
+            formItemBOM.MdiParent = this;
+            formItemBOM.Show();
+        }
     }
 }

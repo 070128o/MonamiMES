@@ -43,8 +43,9 @@
             lOT관리ToolStripMenuItem = new ToolStripMenuItem();
             menuLotType = new ToolStripMenuItem();
             menuLotRegType = new ToolStripMenuItem();
-            statusStripMain = new StatusStrip();
             menuLotSearch = new ToolStripMenuItem();
+            statusStripMain = new StatusStrip();
+            menuItemBOM = new ToolStripMenuItem();
             menuStripMain.SuspendLayout();
             SuspendLayout();
             // 
@@ -60,7 +61,7 @@
             // 
             // menuMasterDate
             // 
-            menuMasterDate.DropDownItems.AddRange(new ToolStripItem[] { menuCommonCode, menuItemMaster, menuProcessMaster, menuEquipmentMaster, menuDefectTypeMaster, menuUserMaster });
+            menuMasterDate.DropDownItems.AddRange(new ToolStripItem[] { menuCommonCode, menuItemMaster, menuProcessMaster, menuEquipmentMaster, menuDefectTypeMaster, menuUserMaster, menuItemBOM });
             menuMasterDate.Name = "menuMasterDate";
             menuMasterDate.Size = new Size(91, 20);
             menuMasterDate.Text = "기준정보관리";
@@ -68,42 +69,42 @@
             // menuCommonCode
             // 
             menuCommonCode.Name = "menuCommonCode";
-            menuCommonCode.Size = new Size(150, 22);
+            menuCommonCode.Size = new Size(180, 22);
             menuCommonCode.Text = "공통코드 관리";
             menuCommonCode.Click += menuCommonCode_Click;
             // 
             // menuItemMaster
             // 
             menuItemMaster.Name = "menuItemMaster";
-            menuItemMaster.Size = new Size(150, 22);
+            menuItemMaster.Size = new Size(180, 22);
             menuItemMaster.Text = "품목정보 관리";
             menuItemMaster.Click += menuItemMaster_Click;
             // 
             // menuProcessMaster
             // 
             menuProcessMaster.Name = "menuProcessMaster";
-            menuProcessMaster.Size = new Size(150, 22);
+            menuProcessMaster.Size = new Size(180, 22);
             menuProcessMaster.Text = "공정정보 관리";
             menuProcessMaster.Click += menuProcessMaster_Click;
             // 
             // menuEquipmentMaster
             // 
             menuEquipmentMaster.Name = "menuEquipmentMaster";
-            menuEquipmentMaster.Size = new Size(150, 22);
+            menuEquipmentMaster.Size = new Size(180, 22);
             menuEquipmentMaster.Text = "설비정보 관리";
             menuEquipmentMaster.Click += menuEquipmentMaster_Click;
             // 
             // menuDefectTypeMaster
             // 
             menuDefectTypeMaster.Name = "menuDefectTypeMaster";
-            menuDefectTypeMaster.Size = new Size(150, 22);
+            menuDefectTypeMaster.Size = new Size(180, 22);
             menuDefectTypeMaster.Text = "불량유형 관리";
             menuDefectTypeMaster.Click += menuDefectTypeMaster_Click;
             // 
             // menuUserMaster
             // 
             menuUserMaster.Name = "menuUserMaster";
-            menuUserMaster.Size = new Size(150, 22);
+            menuUserMaster.Size = new Size(180, 22);
             menuUserMaster.Text = "사용자 관리";
             menuUserMaster.Click += menuUserMaster_Click;
             // 
@@ -146,16 +147,23 @@
             // menuLotType
             // 
             menuLotType.Name = "menuLotType";
-            menuLotType.Size = new Size(180, 22);
+            menuLotType.Size = new Size(171, 22);
             menuLotType.Text = "LOT유형 관리";
             menuLotType.Click += menuLotType_Click;
             // 
             // menuLotRegType
             // 
             menuLotRegType.Name = "menuLotRegType";
-            menuLotRegType.Size = new Size(180, 22);
+            menuLotRegType.Size = new Size(171, 22);
             menuLotRegType.Text = "LOT등록유형 관리";
             menuLotRegType.Click += menuLotRegType_Click;
+            // 
+            // menuLotSearch
+            // 
+            menuLotSearch.Name = "menuLotSearch";
+            menuLotSearch.Size = new Size(171, 22);
+            menuLotSearch.Text = "LOT조회";
+            menuLotSearch.Click += menuLotSearch_Click;
             // 
             // statusStripMain
             // 
@@ -165,12 +173,12 @@
             statusStripMain.TabIndex = 2;
             statusStripMain.Text = "statusStrip1";
             // 
-            // menuLotSearch
+            // menuItemBOM
             // 
-            menuLotSearch.Name = "menuLotSearch";
-            menuLotSearch.Size = new Size(180, 22);
-            menuLotSearch.Text = "LOT조회";
-            menuLotSearch.Click += menuLotSearch_Click;
+            menuItemBOM.Name = "menuItemBOM";
+            menuItemBOM.Size = new Size(180, 22);
+            menuItemBOM.Text = "BOM 관리";
+            menuItemBOM.Click += menuItemBOM_Click;
             // 
             // MainMdiForm
             // 
@@ -210,5 +218,6 @@
         private ToolStripMenuItem menuLotType;
         private ToolStripMenuItem menuLotRegType;
         private ToolStripMenuItem menuLotSearch;
+        private ToolStripMenuItem menuItemBOM;
     }
 }
