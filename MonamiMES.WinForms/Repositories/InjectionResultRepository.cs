@@ -6,7 +6,7 @@ using MonamiMes.WinForms.Models;
 namespace MonamiMes.WinForms.Repositories
 {
     /// <summary>
-    /// InjectionResult(사출실적) 테이블에 대한 CRUD 로직을 담당하는 Repository 클래스입니다.
+    /// InjectionResult(사출실적) 테이블에 대한 CRUD 로직을 담당하는 Repository 클래스
     /// LOT 생성과 실적 등록을 하나의 트랜잭션으로 함께 처리합니다.
     /// </summary>
     public class InjectionResultRepository

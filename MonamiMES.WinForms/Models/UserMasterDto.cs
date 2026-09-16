@@ -3,8 +3,8 @@
 namespace MonamiMes.WinForms.Models
 {
     /// <summary>
-    /// 사용자마스터(UserMaster) 테이블과 1:1 매핑되는 데이터 전달 객체(DTO)입니다.
-    /// 시스템 로그인 및 사용자 정보를 표현합니다.
+    /// 사용자마스터(UserMaster) 테이블과 1:1 매핑되는 데이터 전달 객체(DTO)
+    /// 시스템 로그인 및 사용자 정보를 표현
     /// </summary>
     public class UserMasterDto
     {

@@ -6,8 +6,8 @@ using MonamiMes.WinForms.Models;
 namespace MonamiMes.WinForms.Repositories
 {
     /// <summary>
-    /// AssemblyResult(조립/검사 실적) 테이블에 대한 CRUD 로직을 담당하는 Repository 클래스입니다.
-    /// LOT 생성과 실적 등록을 하나의 트랜잭션으로 함께 처리합니다.
+    /// AssemblyResult(조립/검사 실적) 테이블에 대한 CRUD 로직을 담당하는 Repository 클래스
+    /// LOT 생성과 실적 등록을 하나의 트랜잭션으로 함께 처리
     /// </summary>
     public class AssemblyResultRepository
     {

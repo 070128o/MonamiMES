@@ -184,5 +184,53 @@ namespace MonamiMes.WinForms.UI
             formAssemblyResult.MdiParent = this;
             formAssemblyResult.Show();
         }
+
+        private void menuLotType_Click(object sender, EventArgs e)
+        {
+            foreach (Form childForm in this.MdiChildren)
+            {
+                if (childForm is FormLotTypeMaster)
+                {
+                    childForm.Activate();
+                    return;
+                }
+            }
+
+            var formLotTypeMaster = new FormLotTypeMaster();
+            formLotTypeMaster.MdiParent = this;
+            formLotTypeMaster.Show();
+        }
+
+        private void menuLotRegType_Click(object sender, EventArgs e)
+        {
+            foreach (Form childForm in this.MdiChildren)
+            {
+                if (childForm is FormLotRegTypeMaster)
+                {
+                    childForm.Activate();
+                    return;
+                }
+            }
+
+            var formLotRegTypeMaster = new FormLotRegTypeMaster();
+            formLotRegTypeMaster.MdiParent = this;
+            formLotRegTypeMaster.Show();
+        }
+
+        private void menuLotSearch_Click(object sender, EventArgs e)
+        {
+            foreach (Form childForm in this.MdiChildren)
+            {
+                if (childForm is FormLotSearch)
+                {
+                    childForm.Activate();
+                    return;
+                }
+            }
+
+            var formLotSearch = new FormLotSearch();
+            formLotSearch.MdiParent = this;
+            formLotSearch.Show();
+        }
     }
 }

@@ -6,7 +6,7 @@ using MonamiMes.WinForms.Models;
 namespace MonamiMes.WinForms.Repositories
 {
     /// <summary>
-    /// DefectTypeMaster 테이블에 대한 순수 CRUD(ADO.NET 기반) 로직을 담당하는 Repository 클래스입니다.
+    /// DefectTypeMaster 테이블에 대한 순수 CRUD(ADO.NET 기반) 로직을 담당하는 Repository 클래스
     /// 실제 운영 중인 불량유형 각각을 다룹니다.
     /// </summary>
     public class DefectTypeMasterRepository

@@ -6,7 +6,7 @@ using MonamiMes.WinForms.Models;
 namespace MonamiMes.WinForms.Repositories
 {
     /// <summary>
-    /// EquipmentMaster 테이블에 대한 순수 CRUD(ADO.NET 기반) 로직을 담당하는 Repository 클래스입니다.
+    /// EquipmentMaster 테이블에 대한 순수 CRUD(ADO.NET 기반) 로직을 담당하는 Repository 클래스
     /// 각 공정에서 사용하는 실제 설비 정보를 다룹니다.
     /// </summary>
     public class EquipmentMasterRepository

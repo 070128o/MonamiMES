@@ -8,7 +8,7 @@ using MonamiMes.WinForms.Models;
 namespace MonamiMes.WinForms.Repositories
 {
     /// <summary>
-    /// UserMaster 테이블에 대한 순수 CRUD(ADO.NET 기반) 로직을 담당하는 Repository 클래스입니다.
+    /// UserMaster 테이블에 대한 순수 CRUD(ADO.NET 기반) 로직을 담당하는 Repository 클래스
     /// 시스템 로그인 및 사용자 정보를 다룹니다.
     /// </summary>
     public class UserMasterRepository

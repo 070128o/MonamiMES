@@ -39,14 +39,18 @@
             menuProcessManagement = new ToolStripMenuItem();
             menuWorkOrder = new ToolStripMenuItem();
             menuInjectionResult = new ToolStripMenuItem();
-            statusStripMain = new StatusStrip();
             menuAssemblyResult = new ToolStripMenuItem();
+            lOT관리ToolStripMenuItem = new ToolStripMenuItem();
+            menuLotType = new ToolStripMenuItem();
+            menuLotRegType = new ToolStripMenuItem();
+            statusStripMain = new StatusStrip();
+            menuLotSearch = new ToolStripMenuItem();
             menuStripMain.SuspendLayout();
             SuspendLayout();
             // 
             // menuStripMain
             // 
-            menuStripMain.Items.AddRange(new ToolStripItem[] { menuMasterDate, menuProcessManagement });
+            menuStripMain.Items.AddRange(new ToolStripItem[] { menuMasterDate, menuProcessManagement, lOT관리ToolStripMenuItem });
             menuStripMain.Location = new Point(0, 0);
             menuStripMain.Name = "menuStripMain";
             menuStripMain.Size = new Size(800, 24);
@@ -114,16 +118,44 @@
             // menuWorkOrder
             // 
             menuWorkOrder.Name = "menuWorkOrder";
-            menuWorkOrder.Size = new Size(180, 22);
+            menuWorkOrder.Size = new Size(179, 22);
             menuWorkOrder.Text = "작업지시 관리";
             menuWorkOrder.Click += menuWorkOrder_Click;
             // 
             // menuInjectionResult
             // 
             menuInjectionResult.Name = "menuInjectionResult";
-            menuInjectionResult.Size = new Size(180, 22);
+            menuInjectionResult.Size = new Size(179, 22);
             menuInjectionResult.Text = "사출실적 등록";
             menuInjectionResult.Click += menuInjectionResult_Click;
+            // 
+            // menuAssemblyResult
+            // 
+            menuAssemblyResult.Name = "menuAssemblyResult";
+            menuAssemblyResult.Size = new Size(179, 22);
+            menuAssemblyResult.Text = "조립/검사실적 등록";
+            menuAssemblyResult.Click += menuAssemblyResult_Click;
+            // 
+            // lOT관리ToolStripMenuItem
+            // 
+            lOT관리ToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { menuLotType, menuLotRegType, menuLotSearch });
+            lOT관리ToolStripMenuItem.Name = "lOT관리ToolStripMenuItem";
+            lOT관리ToolStripMenuItem.Size = new Size(64, 20);
+            lOT관리ToolStripMenuItem.Text = "LOT관리";
+            // 
+            // menuLotType
+            // 
+            menuLotType.Name = "menuLotType";
+            menuLotType.Size = new Size(180, 22);
+            menuLotType.Text = "LOT유형 관리";
+            menuLotType.Click += menuLotType_Click;
+            // 
+            // menuLotRegType
+            // 
+            menuLotRegType.Name = "menuLotRegType";
+            menuLotRegType.Size = new Size(180, 22);
+            menuLotRegType.Text = "LOT등록유형 관리";
+            menuLotRegType.Click += menuLotRegType_Click;
             // 
             // statusStripMain
             // 
@@ -133,12 +165,12 @@
             statusStripMain.TabIndex = 2;
             statusStripMain.Text = "statusStrip1";
             // 
-            // menuAssemblyResult
+            // menuLotSearch
             // 
-            menuAssemblyResult.Name = "menuAssemblyResult";
-            menuAssemblyResult.Size = new Size(180, 22);
-            menuAssemblyResult.Text = "조립/검사실적 등록";
-            menuAssemblyResult.Click += menuAssemblyResult_Click;
+            menuLotSearch.Name = "menuLotSearch";
+            menuLotSearch.Size = new Size(180, 22);
+            menuLotSearch.Text = "LOT조회";
+            menuLotSearch.Click += menuLotSearch_Click;
             // 
             // MainMdiForm
             // 
@@ -174,5 +206,9 @@
         private ToolStripMenuItem menuWorkOrder;
         private ToolStripMenuItem menuInjectionResult;
         private ToolStripMenuItem menuAssemblyResult;
+        private ToolStripMenuItem lOT관리ToolStripMenuItem;
+        private ToolStripMenuItem menuLotType;
+        private ToolStripMenuItem menuLotRegType;
+        private ToolStripMenuItem menuLotSearch;
     }
 }

@@ -32,5 +32,15 @@ namespace MonamiMes.WinForms.Models
         /// LOT 생성일시
         /// </summary>
         public DateTime CreatedDate { get; set; }
+
+        /// <summary>
+        /// 화면 표시용: 대상 품목코드 (JOIN 조회 결과, DB 테이블에는 없는 필드)
+        /// </summary>
+        public string ItemCode { get; set; } = string.Empty;
+
+        /// <summary>
+        /// 화면 표시용: 대상 품목명 (JOIN 조회 결과, DB 테이블에는 없는 필드)
+        /// </summary>
+        public string ItemName { get; set; } = string.Empty;
     }
 }

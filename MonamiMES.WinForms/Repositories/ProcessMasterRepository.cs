@@ -6,7 +6,7 @@ using MonamiMes.WinForms.Models;
 namespace MonamiMes.WinForms.Repositories
 {
     /// <summary>
-    /// ProcessMaster 테이블에 대한 순수 CRUD(ADO.NET 기반) 로직을 담당하는 Repository 클래스입니다.
+    /// ProcessMaster 테이블에 대한 순수 CRUD(ADO.NET 기반) 로직을 담당하는 Repository 클래스
     /// 실제 운영 중인 공정 각각(사출/조립 등)을 다룹니다.
     /// </summary>
     public class ProcessMasterRepository

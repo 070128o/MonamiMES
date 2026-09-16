@@ -3,8 +3,8 @@
 namespace MonamiMes.WinForms.Models
 {
     /// <summary>
-    /// 작업지시(WorkOrderMaster) 테이블과 1:1 매핑되는 데이터 전달 객체(DTO)입니다.
-    /// 생산할 품목/수량/납기 및 작지상태(대기/진행/완료/취소)를 표현합니다.
+    /// 작업지시(WorkOrderMaster) 테이블과 1:1 매핑되는 데이터 전달 객체(DTO)
+    /// 생산할 품목/수량/납기 및 작지상태(대기/진행/완료/취소)를 표현
     /// </summary>
     public class WorkOrderMasterDto
     {
