@@ -36,6 +36,7 @@
             menuEquipmentMaster = new ToolStripMenuItem();
             menuDefectTypeMaster = new ToolStripMenuItem();
             menuUserMaster = new ToolStripMenuItem();
+            menuItemBOM = new ToolStripMenuItem();
             menuProcessManagement = new ToolStripMenuItem();
             menuWorkOrder = new ToolStripMenuItem();
             menuInjectionResult = new ToolStripMenuItem();
@@ -44,14 +45,16 @@
             menuLotType = new ToolStripMenuItem();
             menuLotRegType = new ToolStripMenuItem();
             menuLotSearch = new ToolStripMenuItem();
+            menuPurchaseManagement = new ToolStripMenuItem();
+            menuPurchaseOrder = new ToolStripMenuItem();
             statusStripMain = new StatusStrip();
-            menuItemBOM = new ToolStripMenuItem();
+            menuPurchaseReceiving = new ToolStripMenuItem();
             menuStripMain.SuspendLayout();
             SuspendLayout();
             // 
             // menuStripMain
             // 
-            menuStripMain.Items.AddRange(new ToolStripItem[] { menuMasterDate, menuProcessManagement, lOT관리ToolStripMenuItem });
+            menuStripMain.Items.AddRange(new ToolStripItem[] { menuMasterDate, menuProcessManagement, lOT관리ToolStripMenuItem, menuPurchaseManagement });
             menuStripMain.Location = new Point(0, 0);
             menuStripMain.Name = "menuStripMain";
             menuStripMain.Size = new Size(800, 24);
@@ -69,44 +72,51 @@
             // menuCommonCode
             // 
             menuCommonCode.Name = "menuCommonCode";
-            menuCommonCode.Size = new Size(180, 22);
+            menuCommonCode.Size = new Size(150, 22);
             menuCommonCode.Text = "공통코드 관리";
             menuCommonCode.Click += menuCommonCode_Click;
             // 
             // menuItemMaster
             // 
             menuItemMaster.Name = "menuItemMaster";
-            menuItemMaster.Size = new Size(180, 22);
+            menuItemMaster.Size = new Size(150, 22);
             menuItemMaster.Text = "품목정보 관리";
             menuItemMaster.Click += menuItemMaster_Click;
             // 
             // menuProcessMaster
             // 
             menuProcessMaster.Name = "menuProcessMaster";
-            menuProcessMaster.Size = new Size(180, 22);
+            menuProcessMaster.Size = new Size(150, 22);
             menuProcessMaster.Text = "공정정보 관리";
             menuProcessMaster.Click += menuProcessMaster_Click;
             // 
             // menuEquipmentMaster
             // 
             menuEquipmentMaster.Name = "menuEquipmentMaster";
-            menuEquipmentMaster.Size = new Size(180, 22);
+            menuEquipmentMaster.Size = new Size(150, 22);
             menuEquipmentMaster.Text = "설비정보 관리";
             menuEquipmentMaster.Click += menuEquipmentMaster_Click;
             // 
             // menuDefectTypeMaster
             // 
             menuDefectTypeMaster.Name = "menuDefectTypeMaster";
-            menuDefectTypeMaster.Size = new Size(180, 22);
+            menuDefectTypeMaster.Size = new Size(150, 22);
             menuDefectTypeMaster.Text = "불량유형 관리";
             menuDefectTypeMaster.Click += menuDefectTypeMaster_Click;
             // 
             // menuUserMaster
             // 
             menuUserMaster.Name = "menuUserMaster";
-            menuUserMaster.Size = new Size(180, 22);
+            menuUserMaster.Size = new Size(150, 22);
             menuUserMaster.Text = "사용자 관리";
             menuUserMaster.Click += menuUserMaster_Click;
+            // 
+            // menuItemBOM
+            // 
+            menuItemBOM.Name = "menuItemBOM";
+            menuItemBOM.Size = new Size(150, 22);
+            menuItemBOM.Text = "BOM 관리";
+            menuItemBOM.Click += menuItemBOM_Click;
             // 
             // menuProcessManagement
             // 
@@ -119,21 +129,21 @@
             // menuWorkOrder
             // 
             menuWorkOrder.Name = "menuWorkOrder";
-            menuWorkOrder.Size = new Size(179, 22);
+            menuWorkOrder.Size = new Size(180, 22);
             menuWorkOrder.Text = "작업지시 관리";
             menuWorkOrder.Click += menuWorkOrder_Click;
             // 
             // menuInjectionResult
             // 
             menuInjectionResult.Name = "menuInjectionResult";
-            menuInjectionResult.Size = new Size(179, 22);
+            menuInjectionResult.Size = new Size(180, 22);
             menuInjectionResult.Text = "사출실적 등록";
             menuInjectionResult.Click += menuInjectionResult_Click;
             // 
             // menuAssemblyResult
             // 
             menuAssemblyResult.Name = "menuAssemblyResult";
-            menuAssemblyResult.Size = new Size(179, 22);
+            menuAssemblyResult.Size = new Size(180, 22);
             menuAssemblyResult.Text = "조립/검사실적 등록";
             menuAssemblyResult.Click += menuAssemblyResult_Click;
             // 
@@ -165,6 +175,20 @@
             menuLotSearch.Text = "LOT조회";
             menuLotSearch.Click += menuLotSearch_Click;
             // 
+            // menuPurchaseManagement
+            // 
+            menuPurchaseManagement.DropDownItems.AddRange(new ToolStripItem[] { menuPurchaseOrder, menuPurchaseReceiving });
+            menuPurchaseManagement.Name = "menuPurchaseManagement";
+            menuPurchaseManagement.Size = new Size(67, 20);
+            menuPurchaseManagement.Text = "구매관리";
+            // 
+            // menuPurchaseOrder
+            // 
+            menuPurchaseOrder.Name = "menuPurchaseOrder";
+            menuPurchaseOrder.Size = new Size(180, 22);
+            menuPurchaseOrder.Text = "구매발주 관리";
+            menuPurchaseOrder.Click += menuPurchaseOrder_Click;
+            // 
             // statusStripMain
             // 
             statusStripMain.Location = new Point(0, 428);
@@ -173,12 +197,12 @@
             statusStripMain.TabIndex = 2;
             statusStripMain.Text = "statusStrip1";
             // 
-            // menuItemBOM
+            // menuPurchaseReceiving
             // 
-            menuItemBOM.Name = "menuItemBOM";
-            menuItemBOM.Size = new Size(180, 22);
-            menuItemBOM.Text = "BOM 관리";
-            menuItemBOM.Click += menuItemBOM_Click;
+            menuPurchaseReceiving.Name = "menuPurchaseReceiving";
+            menuPurchaseReceiving.Size = new Size(180, 22);
+            menuPurchaseReceiving.Text = "구매입고 관리";
+            menuPurchaseReceiving.Click += menuPurchaseReceiving_Click;
             // 
             // MainMdiForm
             // 
@@ -219,5 +243,8 @@
         private ToolStripMenuItem menuLotRegType;
         private ToolStripMenuItem menuLotSearch;
         private ToolStripMenuItem menuItemBOM;
+        private ToolStripMenuItem menuPurchaseManagement;
+        private ToolStripMenuItem menuPurchaseOrder;
+        private ToolStripMenuItem menuPurchaseReceiving;
     }
 }
