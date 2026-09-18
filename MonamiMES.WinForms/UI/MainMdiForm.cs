@@ -281,5 +281,37 @@ namespace MonamiMes.WinForms.UI
             formPurchaseReceiving.MdiParent = this;
             formPurchaseReceiving.Show();
         }
+
+        private void 영업수주관리ToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            foreach (Form childForm in this.MdiChildren)
+            {
+                if (childForm is FormSalesOrder)
+                {
+                    childForm.Activate();
+                    return;
+                }
+            }
+
+            var formSalesOrder = new FormSalesOrder();
+            formSalesOrder.MdiParent = this;
+            formSalesOrder.Show();
+        }
+
+        private void menuSalesShipping_Click(object sender, EventArgs e)
+        {
+            foreach (Form childForm in this.MdiChildren)
+            {
+                if (childForm is FormSalesShipping)
+                {
+                    childForm.Activate();
+                    return;
+                }
+            }
+
+            var formSalesShipping = new FormSalesShipping();
+            formSalesShipping.MdiParent = this;
+            formSalesShipping.Show();
+        }
     }
 }

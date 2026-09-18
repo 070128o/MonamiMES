@@ -47,14 +47,17 @@
             menuLotSearch = new ToolStripMenuItem();
             menuPurchaseManagement = new ToolStripMenuItem();
             menuPurchaseOrder = new ToolStripMenuItem();
-            statusStripMain = new StatusStrip();
             menuPurchaseReceiving = new ToolStripMenuItem();
+            menuSalesOrder = new ToolStripMenuItem();
+            영업수주관리ToolStripMenuItem = new ToolStripMenuItem();
+            menuSalesShipping = new ToolStripMenuItem();
+            statusStripMain = new StatusStrip();
             menuStripMain.SuspendLayout();
             SuspendLayout();
             // 
             // menuStripMain
             // 
-            menuStripMain.Items.AddRange(new ToolStripItem[] { menuMasterDate, menuProcessManagement, lOT관리ToolStripMenuItem, menuPurchaseManagement });
+            menuStripMain.Items.AddRange(new ToolStripItem[] { menuMasterDate, menuProcessManagement, lOT관리ToolStripMenuItem, menuPurchaseManagement, menuSalesOrder });
             menuStripMain.Location = new Point(0, 0);
             menuStripMain.Name = "menuStripMain";
             menuStripMain.Size = new Size(800, 24);
@@ -129,21 +132,21 @@
             // menuWorkOrder
             // 
             menuWorkOrder.Name = "menuWorkOrder";
-            menuWorkOrder.Size = new Size(180, 22);
+            menuWorkOrder.Size = new Size(179, 22);
             menuWorkOrder.Text = "작업지시 관리";
             menuWorkOrder.Click += menuWorkOrder_Click;
             // 
             // menuInjectionResult
             // 
             menuInjectionResult.Name = "menuInjectionResult";
-            menuInjectionResult.Size = new Size(180, 22);
+            menuInjectionResult.Size = new Size(179, 22);
             menuInjectionResult.Text = "사출실적 등록";
             menuInjectionResult.Click += menuInjectionResult_Click;
             // 
             // menuAssemblyResult
             // 
             menuAssemblyResult.Name = "menuAssemblyResult";
-            menuAssemblyResult.Size = new Size(180, 22);
+            menuAssemblyResult.Size = new Size(179, 22);
             menuAssemblyResult.Text = "조립/검사실적 등록";
             menuAssemblyResult.Click += menuAssemblyResult_Click;
             // 
@@ -185,9 +188,37 @@
             // menuPurchaseOrder
             // 
             menuPurchaseOrder.Name = "menuPurchaseOrder";
-            menuPurchaseOrder.Size = new Size(180, 22);
+            menuPurchaseOrder.Size = new Size(150, 22);
             menuPurchaseOrder.Text = "구매발주 관리";
             menuPurchaseOrder.Click += menuPurchaseOrder_Click;
+            // 
+            // menuPurchaseReceiving
+            // 
+            menuPurchaseReceiving.Name = "menuPurchaseReceiving";
+            menuPurchaseReceiving.Size = new Size(150, 22);
+            menuPurchaseReceiving.Text = "구매입고 관리";
+            menuPurchaseReceiving.Click += menuPurchaseReceiving_Click;
+            // 
+            // menuSalesOrder
+            // 
+            menuSalesOrder.DropDownItems.AddRange(new ToolStripItem[] { 영업수주관리ToolStripMenuItem, menuSalesShipping });
+            menuSalesOrder.Name = "menuSalesOrder";
+            menuSalesOrder.Size = new Size(67, 20);
+            menuSalesOrder.Text = "영업관리";
+            // 
+            // 영업수주관리ToolStripMenuItem
+            // 
+            영업수주관리ToolStripMenuItem.Name = "영업수주관리ToolStripMenuItem";
+            영업수주관리ToolStripMenuItem.Size = new Size(180, 22);
+            영업수주관리ToolStripMenuItem.Text = "영업수주 관리";
+            영업수주관리ToolStripMenuItem.Click += 영업수주관리ToolStripMenuItem_Click;
+            // 
+            // menuSalesShipping
+            // 
+            menuSalesShipping.Name = "menuSalesShipping";
+            menuSalesShipping.Size = new Size(180, 22);
+            menuSalesShipping.Text = "영업출하 관리";
+            menuSalesShipping.Click += menuSalesShipping_Click;
             // 
             // statusStripMain
             // 
@@ -196,13 +227,6 @@
             statusStripMain.Size = new Size(800, 22);
             statusStripMain.TabIndex = 2;
             statusStripMain.Text = "statusStrip1";
-            // 
-            // menuPurchaseReceiving
-            // 
-            menuPurchaseReceiving.Name = "menuPurchaseReceiving";
-            menuPurchaseReceiving.Size = new Size(180, 22);
-            menuPurchaseReceiving.Text = "구매입고 관리";
-            menuPurchaseReceiving.Click += menuPurchaseReceiving_Click;
             // 
             // MainMdiForm
             // 
@@ -246,5 +270,8 @@
         private ToolStripMenuItem menuPurchaseManagement;
         private ToolStripMenuItem menuPurchaseOrder;
         private ToolStripMenuItem menuPurchaseReceiving;
+        private ToolStripMenuItem menuSalesOrder;
+        private ToolStripMenuItem 영업수주관리ToolStripMenuItem;
+        private ToolStripMenuItem menuSalesShipping;
     }
 }
