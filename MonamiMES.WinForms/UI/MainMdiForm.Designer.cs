@@ -51,13 +51,17 @@
             menuSalesOrder = new ToolStripMenuItem();
             영업수주관리ToolStripMenuItem = new ToolStripMenuItem();
             menuSalesShipping = new ToolStripMenuItem();
+            menuPdaIntegration = new ToolStripMenuItem();
+            menuMaterialInput = new ToolStripMenuItem();
+            menuPdaReceiving = new ToolStripMenuItem();
+            menuPdaShipping = new ToolStripMenuItem();
             statusStripMain = new StatusStrip();
             menuStripMain.SuspendLayout();
             SuspendLayout();
             // 
             // menuStripMain
             // 
-            menuStripMain.Items.AddRange(new ToolStripItem[] { menuMasterDate, menuProcessManagement, lOT관리ToolStripMenuItem, menuPurchaseManagement, menuSalesOrder });
+            menuStripMain.Items.AddRange(new ToolStripItem[] { menuMasterDate, menuProcessManagement, lOT관리ToolStripMenuItem, menuPurchaseManagement, menuSalesOrder, menuPdaIntegration });
             menuStripMain.Location = new Point(0, 0);
             menuStripMain.Name = "menuStripMain";
             menuStripMain.Size = new Size(800, 24);
@@ -209,16 +213,44 @@
             // 영업수주관리ToolStripMenuItem
             // 
             영업수주관리ToolStripMenuItem.Name = "영업수주관리ToolStripMenuItem";
-            영업수주관리ToolStripMenuItem.Size = new Size(180, 22);
+            영업수주관리ToolStripMenuItem.Size = new Size(150, 22);
             영업수주관리ToolStripMenuItem.Text = "영업수주 관리";
             영업수주관리ToolStripMenuItem.Click += 영업수주관리ToolStripMenuItem_Click;
             // 
             // menuSalesShipping
             // 
             menuSalesShipping.Name = "menuSalesShipping";
-            menuSalesShipping.Size = new Size(180, 22);
+            menuSalesShipping.Size = new Size(150, 22);
             menuSalesShipping.Text = "영업출하 관리";
             menuSalesShipping.Click += menuSalesShipping_Click;
+            // 
+            // menuPdaIntegration
+            // 
+            menuPdaIntegration.DropDownItems.AddRange(new ToolStripItem[] { menuMaterialInput, menuPdaReceiving, menuPdaShipping });
+            menuPdaIntegration.Name = "menuPdaIntegration";
+            menuPdaIntegration.Size = new Size(67, 20);
+            menuPdaIntegration.Text = "PDA연동";
+            // 
+            // menuMaterialInput
+            // 
+            menuMaterialInput.Name = "menuMaterialInput";
+            menuMaterialInput.Size = new Size(180, 22);
+            menuMaterialInput.Text = "원자재투입 연동";
+            menuMaterialInput.Click += menuMaterialInput_Click;
+            // 
+            // menuPdaReceiving
+            // 
+            menuPdaReceiving.Name = "menuPdaReceiving";
+            menuPdaReceiving.Size = new Size(180, 22);
+            menuPdaReceiving.Text = "구매입고 연동";
+            menuPdaReceiving.Click += menuPdaReceiving_Click;
+            // 
+            // menuPdaShipping
+            // 
+            menuPdaShipping.Name = "menuPdaShipping";
+            menuPdaShipping.Size = new Size(180, 22);
+            menuPdaShipping.Text = "출하 연동";
+            menuPdaShipping.Click += menuPdaShipping_Click;
             // 
             // statusStripMain
             // 
@@ -273,5 +305,9 @@
         private ToolStripMenuItem menuSalesOrder;
         private ToolStripMenuItem 영업수주관리ToolStripMenuItem;
         private ToolStripMenuItem menuSalesShipping;
+        private ToolStripMenuItem menuPdaIntegration;
+        private ToolStripMenuItem menuMaterialInput;
+        private ToolStripMenuItem menuPdaReceiving;
+        private ToolStripMenuItem menuPdaShipping;
     }
 }

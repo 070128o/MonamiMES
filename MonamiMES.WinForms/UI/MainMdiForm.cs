@@ -313,5 +313,53 @@ namespace MonamiMes.WinForms.UI
             formSalesShipping.MdiParent = this;
             formSalesShipping.Show();
         }
+
+        private void menuMaterialInput_Click(object sender, EventArgs e)
+        {
+            foreach (Form childForm in this.MdiChildren)
+            {
+                if (childForm is FormMaterialInput)
+                {
+                    childForm.Activate();
+                    return;
+                }
+            }
+
+            var formMaterialInput = new FormMaterialInput();
+            formMaterialInput.MdiParent = this;
+            formMaterialInput.Show();
+        }
+
+        private void menuPdaReceiving_Click(object sender, EventArgs e)
+        {
+            foreach (Form childForm in this.MdiChildren)
+            {
+                if (childForm is FormPdaReceiving)
+                {
+                    childForm.Activate();
+                    return;
+                }
+            }
+
+            var formPdaReceiving = new FormPdaReceiving();
+            formPdaReceiving.MdiParent = this;
+            formPdaReceiving.Show();
+        }
+
+        private void menuPdaShipping_Click(object sender, EventArgs e)
+        {
+            foreach (Form childForm in this.MdiChildren)
+            {
+                if (childForm is FormPdaShipping)
+                {
+                    childForm.Activate();
+                    return;
+                }
+            }
+
+            var formPdaShipping = new FormPdaShipping();
+            formPdaShipping.MdiParent = this;
+            formPdaShipping.Show();
+        }
     }
 }
