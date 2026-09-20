@@ -63,6 +63,13 @@ namespace MonamiMes.WinForms.UI
             {
                 var list = _equipmentMasterService.GetEquipmentMasterList();
                 dgvEquipmentList.DataSource = list;
+                dgvEquipmentList.Columns["EquipmentId"].HeaderText = "번호";
+                dgvEquipmentList.Columns["EquipmentCode"].HeaderText = "설비코드";
+                dgvEquipmentList.Columns["EquipmentName"].HeaderText = "설비명";
+                dgvEquipmentList.Columns["ProcessId"].Visible = false;
+                dgvEquipmentList.Columns["UseYn"].HeaderText = "사용여부";
+                dgvEquipmentList.Columns["CreatedDate"].HeaderText = "등록일시";
+                dgvEquipmentList.Columns["ProcessName"].HeaderText = "소속공정";
             }
             catch (Exception ex)
             {

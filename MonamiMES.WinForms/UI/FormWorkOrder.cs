@@ -62,6 +62,15 @@ namespace MonamiMes.WinForms.UI
             {
                 var list = _workOrderMasterService.GetWorkOrderList();
                 dgvWorkOrderList.DataSource = list;
+                dgvWorkOrderList.Columns["WorkOrderId"].HeaderText = "번호";
+                dgvWorkOrderList.Columns["WorkOrderNo"].HeaderText = "지시번호";
+                dgvWorkOrderList.Columns["ItemId"].Visible = false;
+                dgvWorkOrderList.Columns["OrderQty"].HeaderText = "지시수량";
+                dgvWorkOrderList.Columns["OrderStatus"].HeaderText = "작지상태";
+                dgvWorkOrderList.Columns["DueDate"].HeaderText = "납기일자";
+                dgvWorkOrderList.Columns["CreatedDate"].HeaderText = "등록일시";
+                dgvWorkOrderList.Columns["ItemCode"].HeaderText = "품목코드";
+                dgvWorkOrderList.Columns["ItemName"].HeaderText = "품목명";
             }
             catch (Exception ex)
             {

@@ -32,6 +32,13 @@ namespace MonamiMes.WinForms.UI
             {
                 var list = _commonCodeService.GetCommonCodeList();
                 dgvCommonCodeList.DataSource = list;
+                dgvCommonCodeList.Columns["CommonCodeId"].HeaderText = "번호";
+                dgvCommonCodeList.Columns["GroupCode"].HeaderText = "그룹코드";
+                dgvCommonCodeList.Columns["DetailCode"].HeaderText = "상세코드";
+                dgvCommonCodeList.Columns["CodeName"].HeaderText = "코드명";
+                dgvCommonCodeList.Columns["SortOrder"].HeaderText = "정렬순서";
+                dgvCommonCodeList.Columns["UseYn"].HeaderText = "사용여부";
+                dgvCommonCodeList.Columns["CreatedDate"].HeaderText = "등록일시";
             }
             catch (Exception ex)
             {

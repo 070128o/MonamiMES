@@ -49,6 +49,12 @@ namespace MonamiMes.WinForms.UI
             {
                 var list = _defectTypeMasterService.GetDefectTypeMasterList();
                 dgvDefectTypeList.DataSource = list;
+                dgvDefectTypeList.Columns["DefectTypeId"].HeaderText = "번호";
+                dgvDefectTypeList.Columns["DefectCode"].HeaderText = "불량코드";
+                dgvDefectTypeList.Columns["DefectName"].HeaderText = "불량유형명";
+                dgvDefectTypeList.Columns["ProcessType"].HeaderText = "발생공정구분";
+                dgvDefectTypeList.Columns["UseYn"].HeaderText = "사용여부";
+                dgvDefectTypeList.Columns["CreatedDate"].HeaderText = "등록일시";
             }
             catch (Exception ex)
             {

@@ -67,6 +67,16 @@ namespace MonamiMes.WinForms.UI
             {
                 var list = _itemBOMService.GetItemBOMList();
                 dgvBomList.DataSource = list;
+                dgvBomList.Columns["BomId"].HeaderText = "번호";
+                dgvBomList.Columns["ParentItemId"].Visible = false;
+                dgvBomList.Columns["ChildItemId"].Visible = false;
+                dgvBomList.Columns["RequiredQty"].HeaderText = "소요량";
+                dgvBomList.Columns["UseYn"].HeaderText = "사용여부";
+                dgvBomList.Columns["CreatedDate"].HeaderText = "등록일시";
+                dgvBomList.Columns["ParentItemCode"].HeaderText = "상위품목코드";
+                dgvBomList.Columns["ParentItemName"].HeaderText = "상위품목명";
+                dgvBomList.Columns["ChildItemCode"].HeaderText = "구성품목코드";
+                dgvBomList.Columns["ChildItemName"].HeaderText = "구성품목명";
             }
             catch (Exception ex)
             {

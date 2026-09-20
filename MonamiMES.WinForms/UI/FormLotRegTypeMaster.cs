@@ -32,6 +32,11 @@ namespace MonamiMes.WinForms.UI
             {
                 var list = _lotRegTypeMasterService.GetLotRegTypeMasterList();
                 dgvLotRegTypeList.DataSource = list;
+                dgvLotRegTypeList.Columns["LotRegTypeId"].HeaderText = "번호";
+                dgvLotRegTypeList.Columns["LotRegTypeCode"].HeaderText = "등록유형코드";
+                dgvLotRegTypeList.Columns["LotRegTypeName"].HeaderText = "등록유형명";
+                dgvLotRegTypeList.Columns["UseYn"].HeaderText = "사용여부";
+                dgvLotRegTypeList.Columns["CreatedDate"].HeaderText = "등록일시";
             }
             catch (Exception ex)
             {

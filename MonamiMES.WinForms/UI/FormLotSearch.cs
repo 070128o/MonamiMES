@@ -37,6 +37,13 @@ namespace MonamiMes.WinForms.UI
             {
                 var list = _lotSearchService.SearchLot(keyword);
                 dgvLotList.DataSource = list;
+                dgvLotList.Columns["LotId"].HeaderText = "번호";
+                dgvLotList.Columns["LotNo"].HeaderText = "LOT번호";
+                dgvLotList.Columns["ItemId"].Visible = false;
+                dgvLotList.Columns["LotQty"].HeaderText = "생성수량";
+                dgvLotList.Columns["CreatedDate"].HeaderText = "생성일시";
+                dgvLotList.Columns["ItemCode"].HeaderText = "품목코드";
+                dgvLotList.Columns["ItemName"].HeaderText = "품목명";
             }
             catch (Exception ex)
             {

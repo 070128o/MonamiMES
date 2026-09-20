@@ -50,6 +50,15 @@ namespace MonamiMes.WinForms.UI
             {
                 var list = _purchaseOrderMasterService.GetPurchaseOrderList();
                 dgvPoList.DataSource = list;
+                dgvPoList.Columns["PoId"].HeaderText = "번호";
+                dgvPoList.Columns["PoNo"].HeaderText = "발주번호";
+                dgvPoList.Columns["ItemId"].Visible = false;
+                dgvPoList.Columns["OrderQty"].HeaderText = "발주수량";
+                dgvPoList.Columns["PoStatus"].HeaderText = "발주상태";
+                dgvPoList.Columns["ExpectedDate"].HeaderText = "입고예정일";
+                dgvPoList.Columns["CreatedDate"].HeaderText = "등록일시";
+                dgvPoList.Columns["ItemCode"].HeaderText = "품목코드";
+                dgvPoList.Columns["ItemName"].HeaderText = "품목명";
             }
             catch (Exception ex)
             {

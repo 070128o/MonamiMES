@@ -67,6 +67,14 @@ namespace MonamiMes.WinForms.UI
             {
                 var list = _materialInputService.GetMaterialInputList();
                 dgvInputList.DataSource = list;
+                dgvInputList.Columns["InputId"].HeaderText = "번호";
+                dgvInputList.Columns["WorkOrderId"].Visible = false;
+                dgvInputList.Columns["ItemId"].Visible = false;
+                dgvInputList.Columns["InputQty"].HeaderText = "투입수량";
+                dgvInputList.Columns["InputDate"].HeaderText = "투입일시";
+                dgvInputList.Columns["WorkOrderNo"].HeaderText = "지시번호";
+                dgvInputList.Columns["ItemCode"].HeaderText = "품목코드";
+                dgvInputList.Columns["ItemName"].HeaderText = "품목명";
             }
             catch (Exception ex)
             {

@@ -53,6 +53,14 @@ namespace MonamiMes.WinForms.UI
             {
                 var list = _purchaseReceivingService.GetReceivingList();
                 dgvPdaReceivingList.DataSource = list;
+                dgvPdaReceivingList.Columns["ReceivingId"].HeaderText = "번호";
+                dgvPdaReceivingList.Columns["PoId"].Visible = false;
+                dgvPdaReceivingList.Columns["ReceivedQty"].HeaderText = "입고수량";
+                dgvPdaReceivingList.Columns["ReceivedDate"].HeaderText = "입고일시";
+                dgvPdaReceivingList.Columns["PoNo"].HeaderText = "발주번호";
+                dgvPdaReceivingList.Columns["ItemCode"].HeaderText = "품목코드";
+                dgvPdaReceivingList.Columns["ItemName"].HeaderText = "품목명";
+                dgvPdaReceivingList.Columns["OrderQty"].HeaderText = "발주수량";
             }
             catch (Exception ex)
             {

@@ -49,6 +49,12 @@ namespace MonamiMes.WinForms.UI
             {
                 var list = _processMasterService.GetProcessMasterList();
                 dgvProcessList.DataSource = list;
+                dgvProcessList.Columns["ProcessId"].HeaderText = "번호";
+                dgvProcessList.Columns["ProcessCode"].HeaderText = "공정코드";
+                dgvProcessList.Columns["ProcessName"].HeaderText = "공정명";
+                dgvProcessList.Columns["ProcessType"].HeaderText = "공정구분";
+                dgvProcessList.Columns["UseYn"].HeaderText = "사용여부";
+                dgvProcessList.Columns["CreatedDate"].HeaderText = "등록일시";
             }
             catch (Exception ex)
             {

@@ -37,6 +37,12 @@ namespace MonamiMes.WinForms.UI
             {
                 var list = _userMasterService.GetUserMasterList();
                 dgvUserList.DataSource = list;
+                dgvUserList.Columns["UserId"].HeaderText = "번호";
+                dgvUserList.Columns["LoginId"].HeaderText = "로그인ID";
+                dgvUserList.Columns["UserName"].HeaderText = "사용자명";
+                dgvUserList.Columns["Department"].HeaderText = "소속부서";
+                dgvUserList.Columns["UseYn"].HeaderText = "사용여부";
+                dgvUserList.Columns["CreatedDate"].HeaderText = "등록일시";
             }
             catch (Exception ex)
             {

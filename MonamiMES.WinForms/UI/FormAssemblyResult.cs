@@ -108,6 +108,22 @@ namespace MonamiMes.WinForms.UI
             {
                 var list = _assemblyResultService.GetAssemblyResultList();
                 dgvResultList.DataSource = list;
+                dgvResultList.Columns["ResultId"].HeaderText = "번호";
+                dgvResultList.Columns["WorkOrderId"].Visible = false;
+                dgvResultList.Columns["ProcessId"].Visible = false;
+                dgvResultList.Columns["EquipmentId"].Visible = false;
+                dgvResultList.Columns["LotId"].Visible = false;
+                dgvResultList.Columns["InputQty"].HeaderText = "투입수량";
+                dgvResultList.Columns["InspectQty"].HeaderText = "검사수량";
+                dgvResultList.Columns["GoodQty"].HeaderText = "양품수량";
+                dgvResultList.Columns["DefectQty"].HeaderText = "불량수량";
+                dgvResultList.Columns["DefectTypeId"].Visible = false;
+                dgvResultList.Columns["ResultDate"].HeaderText = "실적일시";
+                dgvResultList.Columns["WorkOrderNo"].HeaderText = "지시번호";
+                dgvResultList.Columns["ProcessName"].HeaderText = "공정명";
+                dgvResultList.Columns["EquipmentName"].HeaderText = "설비명";
+                dgvResultList.Columns["LotNo"].HeaderText = "LOT번호";
+                dgvResultList.Columns["DefectName"].HeaderText = "불량유형";
             }
             catch (Exception ex)
             {
