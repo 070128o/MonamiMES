@@ -252,7 +252,7 @@ namespace MonamiMes.WinForms.Repositories
                        p.ProcessName
                 FROM dbo.EquipmentMaster e
                 INNER JOIN dbo.ProcessMaster p ON e.ProcessId = p.ProcessId
-                WHERE e.UseYn = 'Y'
+                WHERE e.UseYn = 'Y' and p.ProcessType = 'ASSEMBLY'
                 ORDER BY e.EquipmentCode;";
 
             using (var connection = new SqlConnection(DbConfig.ConnectionString))
