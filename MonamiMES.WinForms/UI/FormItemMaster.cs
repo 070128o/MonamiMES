@@ -9,35 +9,36 @@ namespace MonamiMes.WinForms.UI
     {
         private readonly ItemMasterService _itemMasterService;
 
+        // 수정 중인 품목 ID. 0이면 신규 등록 모드
+        private int _editingItemId;
+
         public FormItemMaster()
         {
             InitializeComponent();
             _itemMasterService = new ItemMasterService();
 
-            // FormItemMaster_Load가 디자이너에서 자동 연결되지 않았으므로,
-            // 생성자에서 Load 이벤트를 직접 연결합니다.
+            // 디자이너에서 연결되지 않은 이벤트는 생성자에서 직접 연결합니다.
             this.Load += FormItemMaster_Load;
+            dgvItemList.CellClick += dgvItemList_CellClick;
         }
 
         /// <summary>
         /// 폼이 로드될 때 품목구분 콤보박스를 채우고, 품목 목록을 조회하여 그리드에 표시합니다.
         /// </summary>
-        private void FormItemMaster_Load(object sender, EventArgs e)
+        private void FormItemMaster_Load(object? sender, EventArgs e)
         {
             InitItemTypeComboBox();
             LoadItemGrid();
         }
 
         /// <summary>
-        /// 품목구분(cmbItemType) 콤보박스에 RAW/SEMI/FINISHED 항목을 채웁니다.
+        /// 품목구분 콤보박스: 화면에는 한글명, 값은 DB 코드를 사용합니다.
         /// </summary>
         private void InitItemTypeComboBox()
         {
-            cmbItemType.Items.Clear();
-            cmbItemType.Items.Add("RAW");
-            cmbItemType.Items.Add("SEMI");
-            cmbItemType.Items.Add("FINISHED");
-            cmbItemType.SelectedIndex = 0;
+            cmbItemType.DisplayMember = nameof(ItemTypeOption.Name);
+            cmbItemType.ValueMember = nameof(ItemTypeOption.Code);
+            cmbItemType.DataSource = ItemTypeCode.GetOptions();
         }
 
         /// <summary>
@@ -49,49 +50,88 @@ namespace MonamiMes.WinForms.UI
             {
                 var list = _itemMasterService.GetItemMasterList();
                 dgvItemList.DataSource = list;
-                dgvItemList.Columns["ItemId"].HeaderText = "번호";
-                dgvItemList.Columns["ItemCode"].HeaderText = "품목코드";
-                dgvItemList.Columns["ItemName"].HeaderText = "품목명";
-                dgvItemList.Columns["ItemType"].HeaderText = "품목구분";
-                dgvItemList.Columns["Unit"].HeaderText = "수량단위";
-                dgvItemList.Columns["SafetyStock"].HeaderText = "안전재고";
-                dgvItemList.Columns["UseYn"].HeaderText = "사용여부";
-                dgvItemList.Columns["CreatedDate"].HeaderText = "등록일시";
+                dgvItemList.Columns["ItemId"]!.HeaderText = "번호";
+                dgvItemList.Columns["ItemCode"]!.HeaderText = "품목코드";
+                dgvItemList.Columns["ItemName"]!.HeaderText = "품목명";
+                dgvItemList.Columns["ItemType"]!.Visible = false;
+                dgvItemList.Columns["ItemTypeName"]!.HeaderText = "품목구분";
+                dgvItemList.Columns["Unit"]!.HeaderText = "수량단위";
+                dgvItemList.Columns["SafetyStock"]!.HeaderText = "안전재고";
+                dgvItemList.Columns["UseYn"]!.HeaderText = "사용여부";
+                dgvItemList.Columns["CreatedDate"]!.HeaderText = "등록일시";
+                dgvItemList.ClearSelection();
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
                     "품목 목록 조회 중 오류가 발생했습니다.\n" + ex.Message,
-                    "조회 오류",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                    "조회 오류", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         /// <summary>
-        /// 입력값을 검증 후 저장하고, 성공하면 입력란을 초기화하고 그리드를 새로고침합니다.
+        /// 그리드 행을 선택하면 입력 컨트롤에 값을 채우고 수정 모드로 전환합니다.
+        /// </summary>
+        private void dgvItemList_CellClick(object? sender, DataGridViewCellEventArgs e)
+        {
+            // 헤더 클릭은 무시
+            if (e.RowIndex < 0 || dgvItemList.Rows[e.RowIndex].DataBoundItem is not ItemMasterDto item)
+            {
+                return;
+            }
+
+            _editingItemId = item.ItemId;
+            txtItemCode.Text = item.ItemCode;
+            txtItemCode.ReadOnly = true;
+            txtItemName.Text = item.ItemName;
+            cmbItemType.SelectedValue = item.ItemType;
+            txtUnit.Text = item.Unit;
+            numSafetyStock.Value = Math.Min(item.SafetyStock, numSafetyStock.Maximum);
+            chkUseYn.Checked = item.UseYn == "Y";
+            btnSaveItem.Text = "수정 저장";
+        }
+
+        /// <summary>
+        /// 신규 모드면 등록(INSERT), 수정 모드면 변경(UPDATE)합니다.
         /// </summary>
         private void btnSaveItem_Click(object sender, EventArgs e)
         {
-            var newItem = new ItemMasterDto
+            bool isEdit = _editingItemId > 0;
+
+            var item = new ItemMasterDto
             {
+                ItemId = _editingItemId,
                 ItemCode = txtItemCode.Text.Trim(),
                 ItemName = txtItemName.Text.Trim(),
-                ItemType = cmbItemType.SelectedItem?.ToString() ?? string.Empty,
+                ItemType = cmbItemType.SelectedValue as string ?? string.Empty,
                 Unit = txtUnit.Text.Trim(),
                 SafetyStock = (int)numSafetyStock.Value,
                 UseYn = chkUseYn.Checked ? "Y" : "N"
             };
 
+            // 사용 안 함으로 바꾸면 목록에서 사라지므로 한 번 더 확인
+            if (isEdit && item.UseYn == "N" &&
+                MessageBox.Show(
+                    "사용 안 함으로 저장하면 목록에서 사라지며 이 화면에서 되돌릴 수 없습니다.\n계속할까요?",
+                    "확인", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            {
+                return;
+            }
+
             try
             {
-                _itemMasterService.RegisterItemMaster(newItem);
+                if (isEdit)
+                {
+                    _itemMasterService.UpdateItemMaster(item);
+                }
+                else
+                {
+                    _itemMasterService.RegisterItemMaster(item);
+                }
 
                 MessageBox.Show(
-                    "품목이 정상적으로 등록되었습니다.",
-                    "등록 완료",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                    isEdit ? "품목이 정상적으로 수정되었습니다." : "품목이 정상적으로 등록되었습니다.",
+                    "저장 완료", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 ClearInputFields();
                 LoadItemGrid();
@@ -100,26 +140,23 @@ namespace MonamiMes.WinForms.UI
             {
                 MessageBox.Show(
                     ex.Message,
-                    "입력값 확인",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
+                    "입력값 확인", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "품목 등록 중 오류가 발생했습니다.\n" + ex.Message,
-                    "등록 오류",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                    "품목 저장 중 오류가 발생했습니다.\n" + ex.Message,
+                    "저장 오류", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         /// <summary>
-        /// 입력란을 모두 비웁니다.
+        /// 입력란을 비우고 신규 등록 모드로 돌아갑니다.
         /// </summary>
         private void btnClearInput_Click(object sender, EventArgs e)
         {
             ClearInputFields();
+            dgvItemList.ClearSelection();
         }
 
         /// <summary>
@@ -127,6 +164,10 @@ namespace MonamiMes.WinForms.UI
         /// </summary>
         private void ClearInputFields()
         {
+            _editingItemId = 0;
+            txtItemCode.ReadOnly = false;
+            btnSaveItem.Text = "저장";
+
             txtItemCode.Clear();
             txtItemName.Clear();
             cmbItemType.SelectedIndex = 0;
@@ -136,9 +177,7 @@ namespace MonamiMes.WinForms.UI
             txtItemCode.Focus();
         }
 
-        // 아래 3개는 디자이너에서 실수로 생성된 빈 이벤트 핸들러입니다.
-        // Designer.cs와 연결되어 있으므로 삭제하지 말고 이대로 비워두세요.
-
+        // 아래는 Designer.cs에 연결되어 있는 빈 이벤트 핸들러이므로 삭제하지 않습니다.
         private void label1_Click(object sender, EventArgs e)
         {
         }
@@ -153,7 +192,6 @@ namespace MonamiMes.WinForms.UI
 
         private void FormItemMaster_Load_1(object sender, EventArgs e)
         {
-
         }
     }
 }

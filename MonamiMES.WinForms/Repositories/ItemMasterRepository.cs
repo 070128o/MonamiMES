@@ -117,5 +117,102 @@ namespace MonamiMes.WinForms.Repositories
                 }
             }
         }
+
+        /// <summary>
+        /// 기존 품목을 수정합니다. 품목코드(ItemCode)는 변경하지 않습니다.
+        /// </summary>
+        public void Update(ItemMasterDto item)
+        {
+            const string query = @"
+                UPDATE dbo.ItemMaster
+                SET ItemName = @ItemName, ItemType = @ItemType, Unit = @Unit,
+                    SafetyStock = @SafetyStock, UseYn = @UseYn
+                WHERE ItemId = @ItemId;";
+
+            using (var connection = new SqlConnection(DbConfig.ConnectionString))
+            using (var command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@ItemId", item.ItemId);
+                command.Parameters.AddWithValue("@ItemName", item.ItemName);
+                command.Parameters.AddWithValue("@ItemType", item.ItemType);
+                command.Parameters.AddWithValue("@Unit", item.Unit);
+                command.Parameters.AddWithValue("@SafetyStock", item.SafetyStock);
+                command.Parameters.AddWithValue("@UseYn", item.UseYn);
+
+                try
+                {
+                    connection.Open();
+
+                    if (command.ExecuteNonQuery() == 0)
+                    {
+                        throw new ArgumentException("수정할 품목을 찾을 수 없습니다. 목록을 다시 조회해주세요.");
+                    }
+                }
+                catch (SqlException ex)
+                {
+                    throw new Exception("품목 수정 중 오류가 발생했습니다.", ex);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 품목의 현재 품목구분 코드를 조회합니다. 품목이 없으면 null을 반환합니다.
+        /// </summary>
+        public string? GetItemType(int itemId)
+        {
+            const string query = @"
+                SELECT ItemType
+                FROM dbo.ItemMaster
+                WHERE ItemId = @ItemId;";
+
+            using (var connection = new SqlConnection(DbConfig.ConnectionString))
+            using (var command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@ItemId", itemId);
+
+                try
+                {
+                    connection.Open();
+                    return command.ExecuteScalar() as string;
+                }
+                catch (SqlException ex)
+                {
+                    throw new Exception("품목구분 조회 중 오류가 발생했습니다.", ex);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 다른 테이블에서 이 품목을 사용 중인지 확인합니다. (품목구분 변경 제한용)
+        /// </summary>
+        public bool IsItemReferenced(int itemId)
+        {
+            const string query = @"
+                SELECT CASE WHEN
+                       EXISTS (SELECT 1 FROM dbo.ItemBOM WHERE ParentItemId = @ItemId OR ChildItemId = @ItemId)
+                    OR EXISTS (SELECT 1 FROM dbo.ItemRouting WHERE ItemId = @ItemId)
+                    OR EXISTS (SELECT 1 FROM dbo.PurchaseOrderMaster WHERE ItemId = @ItemId)
+                    OR EXISTS (SELECT 1 FROM dbo.SalesOrderMaster WHERE ItemId = @ItemId)
+                    OR EXISTS (SELECT 1 FROM dbo.WorkOrderMaster WHERE ItemId = @ItemId)
+                    OR EXISTS (SELECT 1 FROM dbo.LotMaster WHERE ItemId = @ItemId)
+                    OR EXISTS (SELECT 1 FROM dbo.MaterialInput WHERE ItemId = @ItemId)
+                THEN 1 ELSE 0 END;";
+
+            using (var connection = new SqlConnection(DbConfig.ConnectionString))
+            using (var command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@ItemId", itemId);
+
+                try
+                {
+                    connection.Open();
+                    return (int)command.ExecuteScalar() == 1;
+                }
+                catch (SqlException ex)
+                {
+                    throw new Exception("품목 사용 여부 확인 중 오류가 발생했습니다.", ex);
+                }
+            }
+        }
     }
 }

@@ -13,11 +13,6 @@ namespace MonamiMes.WinForms.Services
     {
         private readonly ItemMasterRepository _itemMasterRepository;
 
-        ///<summary>
-        ///ItemMaser 테이블의 ItmeType 컬럼에 허용되는 값 목록. (Db의 CHECK 제약과 동일하게 유지
-        /// </summary>
-        private static readonly string[] ValidItemTypes = { "RAW", "SEMI", "FINISHED" };
-
         public ItemMasterService()
         {
             _itemMasterRepository = new ItemMasterRepository();
@@ -37,29 +32,7 @@ namespace MonamiMes.WinForms.Services
         ///<exception cref="ArgumentException">필수값이 비어있거나,ItemType이 유효하지 않거나, 이미 존재하는 품목코드인 경우 </exception>
         public void RegisterItemMaster(ItemMasterDto item)
         {
-            //필수 입력값 검증
-            if (string.IsNullOrWhiteSpace(item.ItemCode))
-            {
-                throw new ArgumentException("품목코드는 필수 입력 항목입니다");
-            }
-
-            if (string.IsNullOrWhiteSpace(item.ItemName))
-            {
-                throw new ArgumentException("품목명은 필수 입력 항목입니다.");
-            }
-
-            //품목구분 유효성 검증, DB CHECK 제약과 동일한 규칙을 Service 단에서도 미리 적용
-            if (Array.IndexOf(ValidItemTypes, item.ItemType) < 0)
-            {
-                throw new ArgumentException(
-                    "품목 구분은 RAE(원자재), SEMI(반제품), FINISHED(완제품) 중 하나여야 합니다");
-            }
-            
-            //안전재고는 음수 불가능
-            if (item.SafetyStock < 0)
-            {
-                throw new ArgumentException("안전재고 수량은 0 이상이어야 합니다.");
-            }
+            ValidateCommon(item);
 
             //중복 등록 검증(품목코드 중복 여부)
             bool isDuplicate = _itemMasterRepository.ExistsByItemCode(item.ItemCode);
@@ -71,6 +44,66 @@ namespace MonamiMes.WinForms.Services
 
             //검증 통과시 등록 실행
             _itemMasterRepository.Insert(item);
+        }
+
+        /// <summary>
+        /// 기존 품목을 수정합니다. 다른 데이터에서 사용 중인 품목은 품목구분을 바꿀 수 없습니다.
+        /// </summary>
+        /// <exception cref="ArgumentException">필수값이 비어있거나, 수정 대상이 없거나, 사용 중인 품목의 구분을 바꾸려는 경우</exception>
+        public void UpdateItemMaster(ItemMasterDto item)
+        {
+            if (item.ItemId <= 0)
+            {
+                throw new ArgumentException("수정할 품목을 목록에서 선택해주세요.");
+            }
+
+            ValidateCommon(item);
+
+            string? currentType = _itemMasterRepository.GetItemType(item.ItemId);
+
+            if (currentType == null)
+            {
+                throw new ArgumentException("수정할 품목을 찾을 수 없습니다. 목록을 다시 조회해주세요.");
+            }
+
+            if (currentType != item.ItemType && _itemMasterRepository.IsItemReferenced(item.ItemId))
+            {
+                throw new ArgumentException(
+                    "BOM, 발주, 수주, 작업지시, LOT 등에서 사용 중인 품목은 품목구분을 변경할 수 없습니다.");
+            }
+
+            _itemMasterRepository.Update(item);
+        }
+
+        /// <summary>
+        /// 등록/수정 공통 입력값 검증
+        /// </summary>
+        private static void ValidateCommon(ItemMasterDto item)
+        {
+            if (string.IsNullOrWhiteSpace(item.ItemCode))
+            {
+                throw new ArgumentException("품목코드는 필수 입력 항목입니다.");
+            }
+
+            if (string.IsNullOrWhiteSpace(item.ItemName))
+            {
+                throw new ArgumentException("품목명은 필수 입력 항목입니다.");
+            }
+
+            if (!ItemTypeCode.IsValid(item.ItemType))
+            {
+                throw new ArgumentException("품목구분은 원자재, 반제품, 완제품 중 하나여야 합니다.");
+            }
+
+            if (string.IsNullOrWhiteSpace(item.Unit))
+            {
+                throw new ArgumentException("수량단위는 필수 입력 항목입니다.");
+            }
+
+            if (item.SafetyStock < 0)
+            {
+                throw new ArgumentException("안전재고 수량은 0 이상이어야 합니다.");
+            }
         }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using MonamiMes.WinForms.Models;
 using MonamiMes.WinForms.Repositories;
 
@@ -27,7 +28,15 @@ namespace MonamiMes.WinForms.Services
         }
 
         /// <summary>
-        /// BOM 등록 화면의 상위품목/구성품목 선택 콤보박스를 채우기 위한 품목 목록을 조회합니다.
+        /// 상위품목 콤보박스용 목록(완제품만)을 조회합니다.
+        /// </summary>
+        public List<ItemMasterDto> GetParentItemListForCombo()
+        {
+            return _itemBOMRepository.GetFinishedItemList();
+        }
+
+        /// <summary>
+        /// 구성품목 콤보박스용 품목 목록을 조회합니다.
         /// </summary>
         public List<ItemMasterDto> GetItemListForCombo()
         {
@@ -35,16 +44,16 @@ namespace MonamiMes.WinForms.Services
         }
 
         /// <summary>
-        /// 새로운 BOM 항목을 등록합니다. 등록 전 필수값 검증, 자기참조 방지 검증,
-        /// 소요량 검증, 중복 검증을 수행합니다.
+        /// 새로운 BOM 항목을 등록합니다. 등록 전 필수값 검증, 상위품목 구분 검증,
+        /// 자기참조 방지 검증, 소요량 검증, 중복 검증을 수행합니다.
         /// </summary>
-        /// <exception cref="ArgumentException">품목이 선택되지 않았거나, 상위/구성 품목이 동일하거나, 소요량이 0 이하이거나, 이미 등록된 조합인 경우</exception>
+        /// <exception cref="ArgumentException">품목이 선택되지 않았거나, 상위품목이 완제품이 아니거나, 상위/구성 품목이 동일하거나, 소요량이 0 이하이거나, 이미 등록된 조합인 경우</exception>
         public void RegisterItemBOM(ItemBOMDto bom)
         {
             // 1. 상위품목/구성품목 선택 여부 검증
             if (bom.ParentItemId <= 0)
             {
-                throw new ArgumentException("상위품목(완제품/반제품)을 선택해야 합니다.");
+                throw new ArgumentException("상위품목(완제품)을 선택해야 합니다.");
             }
 
             if (bom.ChildItemId <= 0)
@@ -52,28 +61,30 @@ namespace MonamiMes.WinForms.Services
                 throw new ArgumentException("구성품목(반제품/원자재)을 선택해야 합니다.");
             }
 
-            // 2. 자기참조 방지 검증 (DB의 CHECK (ParentItemId <> ChildItemId) 제약과 동일한 규칙을
-            //    Service 단에서도 미리 검증)
+            // 2. 상위품목이 사용 중인 완제품인지 검증
+            if (!_itemBOMRepository.GetFinishedItemList().Any(item => item.ItemId == bom.ParentItemId))
+            {
+                throw new ArgumentException("상위품목은 완제품만 선택할 수 있습니다.");
+            }
+
+            // 3. 자기참조 방지 검증
             if (bom.ParentItemId == bom.ChildItemId)
             {
                 throw new ArgumentException("상위품목과 구성품목은 동일할 수 없습니다.");
             }
 
-            // 3. 소요량 검증 (DB의 CHECK (RequiredQty > 0) 제약과 동일한 규칙을 Service 단에서도 미리 검증)
+            // 4. 소요량 검증
             if (bom.RequiredQty <= 0)
             {
                 throw new ArgumentException("소요량은 0보다 커야 합니다.");
             }
 
-            // 4. 중복 등록 검증 (같은 상위품목+구성품목 조합이 이미 있는지)
-            bool isDuplicate = _itemBOMRepository.ExistsByParentAndChild(bom.ParentItemId, bom.ChildItemId);
-
-            if (isDuplicate)
+            // 5. 중복 등록 검증
+            if (_itemBOMRepository.ExistsByParentAndChild(bom.ParentItemId, bom.ChildItemId))
             {
                 throw new ArgumentException("이미 등록된 상위품목-구성품목 조합입니다.");
             }
 
-            // 5. 검증 통과 시 등록 실행
             _itemBOMRepository.Insert(bom);
         }
     }

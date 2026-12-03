@@ -38,9 +38,10 @@ namespace MonamiMes.WinForms.UI
         {
             try
             {
-                var itemList = _itemBOMService.GetItemListForCombo();
+                // 상위품목은 완제품만 표시
+                var parentItemList = _itemBOMService.GetParentItemListForCombo();
 
-                cmbParentItem.DataSource = itemList;
+                cmbParentItem.DataSource = parentItemList;
                 cmbParentItem.DisplayMember = "ItemName";
                 cmbParentItem.ValueMember = "ItemId";
 

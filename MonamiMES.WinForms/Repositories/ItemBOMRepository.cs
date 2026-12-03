@@ -125,7 +125,7 @@ namespace MonamiMes.WinForms.Repositories
         }
 
         /// <summary>
-        /// BOM 등록 화면의 상위품목/구성품목 선택 콤보박스를 채우기 위해,
+        /// 구성품목 선택 콤보박스를 채우기 위해,
         /// 사용 중인 품목 전체 목록을 조회합니다.
         /// </summary>
         public List<ItemMasterDto> GetActiveItemList()
@@ -166,6 +166,55 @@ namespace MonamiMes.WinForms.Repositories
                 catch (SqlException ex)
                 {
                     throw new Exception("품목 목록 조회 중 오류가 발생했습니다.", ex);
+                }
+            }
+
+            return resultList;
+        }
+
+        /// <summary>
+        /// 상위품목 콤보박스용: 사용 중인 완제품만 조회합니다.
+        /// </summary>
+        public List<ItemMasterDto> GetFinishedItemList()
+        {
+            var resultList = new List<ItemMasterDto>();
+
+            const string query = @"
+                SELECT ItemId, ItemCode, ItemName, ItemType, Unit, SafetyStock, UseYn, CreatedDate
+                FROM dbo.ItemMaster
+                WHERE UseYn = 'Y' AND ItemType = @ItemType
+                ORDER BY ItemCode;";
+
+            using (var connection = new SqlConnection(DbConfig.ConnectionString))
+            using (var command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@ItemType", ItemTypeCode.Finished);
+
+                try
+                {
+                    connection.Open();
+
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            resultList.Add(new ItemMasterDto
+                            {
+                                ItemId = reader.GetInt32(reader.GetOrdinal("ItemId")),
+                                ItemCode = reader.GetString(reader.GetOrdinal("ItemCode")),
+                                ItemName = reader.GetString(reader.GetOrdinal("ItemName")),
+                                ItemType = reader.GetString(reader.GetOrdinal("ItemType")),
+                                Unit = reader.GetString(reader.GetOrdinal("Unit")),
+                                SafetyStock = reader.GetInt32(reader.GetOrdinal("SafetyStock")),
+                                UseYn = reader.GetString(reader.GetOrdinal("UseYn")),
+                                CreatedDate = reader.GetDateTime(reader.GetOrdinal("CreatedDate"))
+                            });
+                        }
+                    }
+                }
+                catch (SqlException ex)
+                {
+                    throw new Exception("완제품 목록 조회 중 오류가 발생했습니다.", ex);
                 }
             }
 
