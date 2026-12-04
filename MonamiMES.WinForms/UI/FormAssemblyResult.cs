@@ -1,14 +1,8 @@
-﻿using MonamiMes.WinForms.Models;
-using MonamiMes.WinForms.Services;
-using System;
-using System.Collections.Generic;
+﻿using System;
 using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Text;
 using System.Windows.Forms;
-using System;
-using System.Windows.Forms;
+using MonamiMes.WinForms.Models;
+using MonamiMes.WinForms.Services;
 
 namespace MonamiMes.WinForms.UI
 {
@@ -24,10 +18,13 @@ namespace MonamiMes.WinForms.UI
 
         private void FormAssemblyResult_Load(object sender, EventArgs e)
         {
+            Text = "최종공정 실적 등록";
+            grpResultInput.Text = "최종공정 실적 입력";
+            txtLotNo.ReadOnly = true;     // LOT번호는 자동 생성
+            cmbProcess.Enabled = false;   // 공정은 작업지시에 따라 결정
+            cmbWorkOrder.DropDownWidth = 320;
+            cmbWorkOrder.SelectedIndexChanged += (s, args) => ApplySelectedWorkOrder();
             InitWorkOrderComboBox();
-            InitProcessComboBox();
-            InitEquipmentComboBox();
-            InitDefectTypeComboBox();
             LoadResultGrid();
         }
 
@@ -36,65 +33,51 @@ namespace MonamiMes.WinForms.UI
             try
             {
                 var list = _assemblyResultService.GetWorkOrderListForCombo();
-                cmbWorkOrder.DataSource = list;
-                cmbWorkOrder.DisplayMember = "WorkOrderNo";
+                cmbWorkOrder.DisplayMember = "DisplayName";
                 cmbWorkOrder.ValueMember = "WorkOrderId";
+                cmbWorkOrder.DataSource = list;
+                ApplySelectedWorkOrder();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "작업지시 목록 조회 중 오류가 발생했습니다.\n" + ex.Message,
+                MessageBox.Show("작업지시 목록 조회 중 오류가 발생했습니다.\n" + ex.Message,
                     "조회 오류", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        private void InitProcessComboBox()
+        // 선택한 작업지시에 맞춰 공정, LOT번호, 설비, 불량유형을 채움
+        private void ApplySelectedWorkOrder()
         {
+            if (cmbWorkOrder.SelectedItem is not WorkOrderMasterDto workOrder || workOrder.ProcessId == null)
+            {
+                txtLotNo.Clear();
+                cmbProcess.DataSource = null;
+                cmbEquipment.DataSource = null;
+                cmbDefectType.DataSource = null;
+                return;
+            }
+
             try
             {
-                var list = _assemblyResultService.GetProcessListForCombo();
-                cmbProcess.DataSource = list;
+                txtLotNo.Text = workOrder.LotNo;
+
+                cmbProcess.DataSource = null;
                 cmbProcess.DisplayMember = "ProcessName";
-                cmbProcess.ValueMember = "ProcessId";
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    "공정 목록 조회 중 오류가 발생했습니다.\n" + ex.Message,
-                    "조회 오류", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
+                cmbProcess.DataSource = new[] { new ProcessMasterDto { ProcessName = workOrder.ProcessName } };
 
-        private void InitEquipmentComboBox()
-        {
-            try
-            {
-                var list = _assemblyResultService.GetEquipmentListForCombo();
-                cmbEquipment.DataSource = list;
+                cmbEquipment.DataSource = null;
                 cmbEquipment.DisplayMember = "EquipmentName";
                 cmbEquipment.ValueMember = "EquipmentId";
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    "설비 목록 조회 중 오류가 발생했습니다.\n" + ex.Message,
-                    "조회 오류", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
+                cmbEquipment.DataSource = _assemblyResultService.GetEquipmentListForCombo(workOrder.ProcessId.Value);
 
-        private void InitDefectTypeComboBox()
-        {
-            try
-            {
-                var list = _assemblyResultService.GetDefectTypeListForCombo();
-                cmbDefectType.DataSource = list;
+                cmbDefectType.DataSource = null;
                 cmbDefectType.DisplayMember = "DefectName";
                 cmbDefectType.ValueMember = "DefectTypeId";
+                cmbDefectType.DataSource = _assemblyResultService.GetDefectTypeListForCombo(workOrder.ProcessType);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "불량유형 목록 조회 중 오류가 발생했습니다.\n" + ex.Message,
+                MessageBox.Show("작업지시 정보 조회 중 오류가 발생했습니다.\n" + ex.Message,
                     "조회 오류", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -140,18 +123,9 @@ namespace MonamiMes.WinForms.UI
 
         private void btnSaveResult_Click(object sender, EventArgs e)
         {
-            var newLot = new LotMasterDto
-            {
-                LotNo = txtLotNo.Text.Trim(),
-                ItemId = cmbWorkOrder.SelectedItem is WorkOrderMasterDto selectedWorkOrder
-                   ? selectedWorkOrder.ItemId
-                   : 0
-            };
-
             var newResult = new AssemblyResultDto
             {
                 WorkOrderId = cmbWorkOrder.SelectedValue is int workOrderId ? workOrderId : 0,
-                ProcessId = cmbProcess.SelectedValue is int processId ? processId : 0,
                 EquipmentId = cmbEquipment.SelectedValue is int equipmentId ? equipmentId : 0,
                 InputQty = (int)numInputQty.Value,
                 InspectQty = (int)numInspectQty.Value,
@@ -164,13 +138,14 @@ namespace MonamiMes.WinForms.UI
 
             try
             {
-                _assemblyResultService.RegisterAssemblyResult(newLot, newResult);
+                string lotNo = _assemblyResultService.RegisterAssemblyResult(newResult);
 
                 MessageBox.Show(
-                    "조립/검사 실적이 정상적으로 등록되었습니다.",
+                    $"최종공정 실적이 등록되었습니다.\nLOT번호: {lotNo}",
                     "등록 완료", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 ClearInputFields();
+                InitWorkOrderComboBox();
                 LoadResultGrid();
             }
             catch (ArgumentException ex)
@@ -201,16 +176,15 @@ namespace MonamiMes.WinForms.UI
         private void ClearInputFields()
         {
             if (cmbWorkOrder.Items.Count > 0) cmbWorkOrder.SelectedIndex = 0;
-            if (cmbProcess.Items.Count > 0) cmbProcess.SelectedIndex = 0;
             if (cmbEquipment.Items.Count > 0) cmbEquipment.SelectedIndex = 0;
             if (cmbDefectType.Items.Count > 0) cmbDefectType.SelectedIndex = 0;
 
-            txtLotNo.Clear();
             numInputQty.Value = 1;
             numInspectQty.Value = 0;
             numGoodQty.Value = 0;
             numDefectQty.Value = 0;
-            txtLotNo.Focus();
+            cmbWorkOrder.Focus();
+            ApplySelectedWorkOrder();
         }
 
 

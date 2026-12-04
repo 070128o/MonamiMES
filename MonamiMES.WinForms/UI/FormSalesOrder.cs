@@ -72,18 +72,17 @@ namespace MonamiMes.WinForms.UI
         {
             var newSo = new SalesOrderMasterDto
             {
-                SoNo = txtSoNo.Text.Trim(),
-                ItemId = cmbItem.SelectedValue is int itemId ? itemId : 0,
+                                ItemId = cmbItem.SelectedValue is int itemId ? itemId : 0,
                 OrderQty = (int)numOrderQty.Value,
                 DueDate = dtpDueDate.Value.Date
             };
 
             try
             {
-                _salesOrderMasterService.RegisterSalesOrder(newSo);
+                var created = _salesOrderMasterService.RegisterSalesOrder(newSo);
 
                 MessageBox.Show(
-                    "영업수주가 정상적으로 등록되었습니다.",
+                    $"영업수주가 등록되었습니다.\n수주번호: {created.SoNo}\n생성된 작업지시: {created.WorkOrderCount}건",
                     "등록 완료", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 ClearInputFields();
@@ -110,8 +109,7 @@ namespace MonamiMes.WinForms.UI
 
          private void ClearInputFields()
         {
-            txtSoNo.Clear();
-
+            
             if (cmbItem.Items.Count > 0)
             {
                 cmbItem.SelectedIndex = 0;
@@ -119,7 +117,7 @@ namespace MonamiMes.WinForms.UI
 
             numOrderQty.Value = 1;
             dtpDueDate.Value = DateTime.Today;
-            txtSoNo.Focus();
+            cmbItem.Focus();
         }
     }
 }

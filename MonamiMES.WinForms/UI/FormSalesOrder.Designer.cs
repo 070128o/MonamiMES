@@ -106,6 +106,8 @@
             // 
             txtSoNo.Location = new Point(91, 28);
             txtSoNo.Name = "txtSoNo";
+            txtSoNo.PlaceholderText = "(자동생성)";
+            txtSoNo.ReadOnly = true;
             txtSoNo.Size = new Size(100, 23);
             txtSoNo.TabIndex = 4;
             // 

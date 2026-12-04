@@ -58,100 +58,92 @@ namespace MonamiMes.WinForms.Repositories
         }
 
         /// <summary>
-        /// 출하를 등록하고, 동시에 대상 수주의 상태를 'SHIPPED'로 변경합니다.
-        /// 두 작업을 하나의 트랜잭션으로 묶어, 하나라도 실패하면 전체를 취소(Rollback)합니다.
+        /// 수주 잔량과 완제품 재고를 검증한 뒤 출하합니다. 누적 출하가 수주수량이 되면 SHIPPED
         /// </summary>
-        public void RegisterShipping(SalesShippingDto shipping)
+        /// <returns>출하 후 수주 잔량</returns>
+        public int RegisterShipping(SalesShippingDto shipping)
         {
-            using (var connection = new SqlConnection(DbConfig.ConnectionString))
+            return DbTransactionRunner.Run("영업출하 등록 중 오류가 발생하여 전체 처리가 취소되었습니다.",
+                (connection, transaction) =>
             {
-                connection.Open();
-
-                using (var transaction = connection.BeginTransaction())
+                int itemId, orderQty;
+                using (var command = DbTransactionRunner.Command(connection, transaction, @"
+                    SELECT ItemId, OrderQty FROM dbo.SalesOrderMaster WITH (UPDLOCK)
+                    WHERE SoId = @SoId AND SoStatus = 'WAIT';", ("@SoId", shipping.SoId)))
+                using (var reader = command.ExecuteReader())
                 {
-                    try
+                    if (!reader.Read())
                     {
-                        const string insertQuery = @"
-                            INSERT INTO dbo.SalesShipping (SoId, ShippedQty)
-                            VALUES (@SoId, @ShippedQty);";
-
-                        using (var insertCommand = new SqlCommand(insertQuery, connection, transaction))
-                        {
-                            insertCommand.Parameters.AddWithValue("@SoId", shipping.SoId);
-                            insertCommand.Parameters.AddWithValue("@ShippedQty", shipping.ShippedQty);
-                            insertCommand.ExecuteNonQuery();
-                        }
-
-                        const string updateQuery = @"
-                            UPDATE dbo.SalesOrderMaster
-                            SET SoStatus = 'SHIPPED'
-                            WHERE SoId = @SoId;";
-
-                        using (var updateCommand = new SqlCommand(updateQuery, connection, transaction))
-                        {
-                            updateCommand.Parameters.AddWithValue("@SoId", shipping.SoId);
-                            updateCommand.ExecuteNonQuery();
-                        }
-
-                        transaction.Commit();
+                        throw new ArgumentException("이미 출하완료되었거나 취소된 수주입니다.");
                     }
-                    catch (Exception ex)
-                    {
-                        transaction.Rollback();
-                        throw new Exception("영업출하 등록 중 오류가 발생하여 전체 처리가 취소되었습니다.", ex);
-                    }
+
+                    itemId = reader.GetInt32(0);
+                    orderQty = reader.GetInt32(1);
                 }
-            }
+
+                int stock = ProductionSql.LockAndGetStock(connection, transaction, itemId);
+
+                int shipped = (int)DbTransactionRunner.Scalar(connection, transaction,
+                    "SELECT ISNULL(SUM(ShippedQty), 0) FROM dbo.SalesShipping WHERE SoId = @SoId;",
+                    ("@SoId", shipping.SoId))!;
+                int remain = orderQty - shipped;
+
+                if (shipping.ShippedQty > remain)
+                {
+                    throw new ArgumentException($"출하수량({shipping.ShippedQty})이 수주 잔량({remain})을 초과합니다.");
+                }
+
+                if (shipping.ShippedQty > stock)
+                {
+                    throw new ArgumentException($"완제품 양품 재고({Math.Max(stock, 0)})가 부족합니다.");
+                }
+
+                DbTransactionRunner.Execute(connection, transaction,
+                    "INSERT INTO dbo.SalesShipping (SoId, ShippedQty) VALUES (@SoId, @Qty);",
+                    ("@SoId", shipping.SoId), ("@Qty", shipping.ShippedQty));
+
+                remain -= shipping.ShippedQty;
+
+                if (remain == 0)
+                {
+                    DbTransactionRunner.Execute(connection, transaction,
+                        "UPDATE dbo.SalesOrderMaster SET SoStatus = 'SHIPPED' WHERE SoId = @SoId;",
+                        ("@SoId", shipping.SoId));
+                }
+
+                return remain;
+            });
         }
 
         /// <summary>
-        /// 출하 등록 화면의 수주 선택 콤보박스를 채우기 위해, 대기(WAIT) 상태인 수주만 조회합니다.
+        /// 대기 수주 목록 (누적 출하수량, 완제품 재고 포함)
         /// </summary>
-        public List<SalesOrderMasterDto> GetWaitingSoList()
+        public List<ShippableSoDto> GetWaitingSoList()
         {
-            var resultList = new List<SalesOrderMasterDto>();
-
-            const string query = @"
+            string query = @"
                 SELECT s.SoId, s.SoNo, s.ItemId, s.OrderQty, s.SoStatus, s.DueDate, s.CreatedDate,
-                       i.ItemCode, i.ItemName
+                       i.ItemCode, i.ItemName,
+                       (SELECT ISNULL(SUM(x.ShippedQty), 0) FROM dbo.SalesShipping x WHERE x.SoId = s.SoId) AS ShippedTotal,
+                       " + string.Format(ProductionSql.StockExpression, "s.ItemId") + @" AS StockQty
                 FROM dbo.SalesOrderMaster s
                 INNER JOIN dbo.ItemMaster i ON s.ItemId = i.ItemId
                 WHERE s.SoStatus = 'WAIT'
                 ORDER BY s.SoNo;";
 
-            using (var connection = new SqlConnection(DbConfig.ConnectionString))
-            using (var command = new SqlCommand(query, connection))
+            return WorkOrderQueryRepository.Query(query, "대기 수주 목록 조회 중 오류가 발생했습니다.", r => new ShippableSoDto
             {
-                try
-                {
-                    connection.Open();
-
-                    using (var reader = command.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            resultList.Add(new SalesOrderMasterDto
-                            {
-                                SoId = reader.GetInt32(reader.GetOrdinal("SoId")),
-                                SoNo = reader.GetString(reader.GetOrdinal("SoNo")),
-                                ItemId = reader.GetInt32(reader.GetOrdinal("ItemId")),
-                                OrderQty = reader.GetInt32(reader.GetOrdinal("OrderQty")),
-                                SoStatus = reader.GetString(reader.GetOrdinal("SoStatus")),
-                                DueDate = reader.GetDateTime(reader.GetOrdinal("DueDate")),
-                                CreatedDate = reader.GetDateTime(reader.GetOrdinal("CreatedDate")),
-                                ItemCode = reader.GetString(reader.GetOrdinal("ItemCode")),
-                                ItemName = reader.GetString(reader.GetOrdinal("ItemName"))
-                            });
-                        }
-                    }
-                }
-                catch (SqlException ex)
-                {
-                    throw new Exception("대기중인 수주 목록 조회 중 오류가 발생했습니다.", ex);
-                }
-            }
-
-            return resultList;
+                SoId = (int)r["SoId"],
+                SoNo = (string)r["SoNo"],
+                ItemId = (int)r["ItemId"],
+                OrderQty = (int)r["OrderQty"],
+                SoStatus = (string)r["SoStatus"],
+                DueDate = (DateTime)r["DueDate"],
+                CreatedDate = (DateTime)r["CreatedDate"],
+                ItemCode = (string)r["ItemCode"],
+                ItemName = (string)r["ItemName"],
+                ShippedTotal = (int)r["ShippedTotal"],
+                StockQty = Math.Max((int)r["StockQty"], 0)
+            });
         }
     }
 }

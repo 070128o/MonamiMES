@@ -56,56 +56,76 @@ namespace MonamiMes.WinForms.Repositories
             return resultList;
         }
 
-        public void Insert(SalesOrderMasterDto so)
+        /// <summary>
+        /// 수주번호 채번, 수주 등록, 공정별 작업지시 생성을 하나의 트랜잭션으로 처리합니다.
+        /// </summary>
+        public (string SoNo, int WorkOrderCount) InsertWithWorkOrders(SalesOrderMasterDto so)
         {
-            const string query = @"
-                INSERT INTO dbo.SalesOrderMaster (SoNo, ItemId, OrderQty, SoStatus, DueDate)
-                VALUES (@SoNo, @ItemId, @OrderQty, @SoStatus, @DueDate);";
-
-            using (var connection = new SqlConnection(DbConfig.ConnectionString))
-            using (var command = new SqlCommand(query, connection))
+            return DbTransactionRunner.Run("영업수주 등록 중 오류가 발생하여 전체 처리가 취소되었습니다.",
+                (connection, transaction) =>
             {
-                command.Parameters.AddWithValue("@SoNo", so.SoNo);
-                command.Parameters.AddWithValue("@ItemId", so.ItemId);
-                command.Parameters.AddWithValue("@OrderQty", so.OrderQty);
-                command.Parameters.AddWithValue("@SoStatus", so.SoStatus);
-                command.Parameters.AddWithValue("@DueDate", so.DueDate);
+                // 1. 수주번호 채번 ex) 20261204-001
+                string prefix = $"{DateTime.Today:yyyyMMdd}-";
+                int next = (int)DbTransactionRunner.Scalar(connection, transaction, @"
+                    SELECT ISNULL(MAX(CAST(RIGHT(SoNo, 3) AS INT)), 0)
+                    FROM dbo.SalesOrderMaster WITH (UPDLOCK, HOLDLOCK)
+                    WHERE SoNo LIKE @Prefix + '[0-9][0-9][0-9]';", ("@Prefix", prefix))! + 1;
 
-                try
+                if (next > 999)
                 {
-                    connection.Open();
-                    command.ExecuteNonQuery();
+                    throw new ArgumentException("오늘 등록할 수 있는 수주번호(999건)를 모두 사용했습니다.");
                 }
-                catch (SqlException ex)
-                {
-                    throw new Exception("영업수주 등록 중 오류가 발생했습니다.", ex);
-                }
-            }
-        }
 
-        public bool ExistsBySoNo(string soNo)
-        {
-            const string query = @"
-                SELECT COUNT(1)
-                FROM dbo.SalesOrderMaster
-                WHERE SoNo = @SoNo;";
+                string soNo = $"{prefix}{next:D3}";
 
-            using (var connection = new SqlConnection(DbConfig.ConnectionString))
-            using (var command = new SqlCommand(query, connection))
-            {
-                command.Parameters.AddWithValue("@SoNo", soNo);
+                // 2. 수주 등록
+                int soId = (int)DbTransactionRunner.Scalar(connection, transaction, @"
+                    INSERT INTO dbo.SalesOrderMaster (SoNo, ItemId, OrderQty, SoStatus, DueDate)
+                    OUTPUT INSERTED.SoId
+                    VALUES (@SoNo, @ItemId, @OrderQty, 'WAIT', @DueDate);",
+                    ("@SoNo", soNo), ("@ItemId", so.ItemId), ("@OrderQty", so.OrderQty), ("@DueDate", so.DueDate))!;
 
-                try
+                // 3. 공정순서 조회
+                var steps = new List<(int Seq, int ProcessId, string Type, string UseYn)>();
+                using (var command = DbTransactionRunner.Command(connection, transaction, @"
+                    SELECT r.ProcessSeq, r.ProcessId, p.ProcessType, p.UseYn
+                    FROM dbo.ItemRouting r
+                    INNER JOIN dbo.ProcessMaster p ON r.ProcessId = p.ProcessId
+                    WHERE r.ItemId = @ItemId AND r.UseYn = 'Y'
+                    ORDER BY r.ProcessSeq;", ("@ItemId", so.ItemId)))
+                using (var reader = command.ExecuteReader())
                 {
-                    connection.Open();
-                    int count = (int)command.ExecuteScalar();
-                    return count > 0;
+                    while (reader.Read())
+                    {
+                        steps.Add((reader.GetInt32(0), reader.GetInt32(1), reader.GetString(2), reader.GetString(3)));
+                    }
                 }
-                catch (SqlException ex)
+
+                if (steps.Count == 0)
                 {
-                    throw new Exception("수주번호 중복 확인 중 오류가 발생했습니다.", ex);
+                    throw new ArgumentException("선택한 품목의 공정순서가 없습니다. [품목별 공정순서]에서 먼저 등록해주세요.");
                 }
-            }
+
+                if (steps.Exists(step => step.UseYn != "Y") || steps[steps.Count - 1].Type != "ASSEMBLY")
+                {
+                    throw new ArgumentException("공정순서를 확인해주세요. (사용 중인 공정, 최종공정은 조립/검사)");
+                }
+
+                // 4. 공정별 작업지시 생성
+                foreach (var step in steps)
+                {
+                    DbTransactionRunner.Execute(connection, transaction, @"
+                        INSERT INTO dbo.WorkOrderMaster
+                            (WorkOrderNo, ItemId, OrderQty, OrderStatus, DueDate, SoId, ProcessId, ProcessSeq)
+                        VALUES
+                            (@WorkOrderNo, @ItemId, @OrderQty, 'WAIT', @DueDate, @SoId, @ProcessId, @ProcessSeq);",
+                        ("@WorkOrderNo", $"WO-{soNo}-{step.Seq:D3}"), ("@ItemId", so.ItemId),
+                        ("@OrderQty", so.OrderQty), ("@DueDate", so.DueDate), ("@SoId", soId),
+                        ("@ProcessId", step.ProcessId), ("@ProcessSeq", step.Seq));
+                }
+
+                return (soNo, steps.Count);
+            });
         }
 
         /// <summary>

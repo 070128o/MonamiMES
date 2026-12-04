@@ -12,12 +12,11 @@ namespace MonamiMes.WinForms.Services
     public class InjectionResultService
     {
         private readonly InjectionResultRepository _injectionResultRepository;
-        private readonly LotMasterRepository _lotMasterRepository;
+        private readonly WorkOrderQueryRepository _queryRepository = new WorkOrderQueryRepository();
 
         public InjectionResultService()
         {
             _injectionResultRepository = new InjectionResultRepository();
-            _lotMasterRepository = new LotMasterRepository();
         }
 
         /// <summary>
@@ -28,46 +27,28 @@ namespace MonamiMes.WinForms.Services
             return _injectionResultRepository.GetAll();
         }
 
-        /// <summary>
-        /// 작업지시 선택 콤보박스를 채우기 위한 목록을 조회합니다. (대기/진행 상태만)
-        /// </summary>
         public List<WorkOrderMasterDto> GetWorkOrderListForCombo()
         {
-            return _injectionResultRepository.GetActiveWorkOrderList();
+            return _queryRepository.GetResultTargets(isFinal: false);
         }
 
-        /// <summary>
-        /// 공정 선택 콤보박스를 채우기 위한 목록을 조회합니다. (사출공정만)
-        /// </summary>
-        public List<ProcessMasterDto> GetProcessListForCombo()
+        public List<EquipmentMasterDto> GetEquipmentListForCombo(int processId)
         {
-            return _injectionResultRepository.GetInjectionProcessList();
+            return _queryRepository.GetEquipmentList(processId);
         }
 
-        /// <summary>
-        /// 설비 선택 콤보박스를 채우기 위한 목록을 조회합니다.
-        /// </summary>
-        public List<EquipmentMasterDto> GetEquipmentListForCombo()
+        public List<DefectTypeMasterDto> GetDefectTypeListForCombo(string processType)
         {
-            return _injectionResultRepository.GetActiveEquipmentList();
-        }
-
-        /// <summary>
-        /// 불량유형 선택 콤보박스를 채우기 위한 목록을 조회합니다. (사출공정 불량유형만)
-        /// </summary>
-        public List<DefectTypeMasterDto> GetDefectTypeListForCombo()
-        {
-            return _injectionResultRepository.GetInjectionDefectTypeList();
+            return _queryRepository.GetDefectTypeList(processType);
         }
 
         /// <summary>
         /// 새로운 사출실적을 등록합니다. LOT을 함께 생성하며, 등록 전 필수값 검증,
         /// 수량 간의 논리적 관계 검증(양품+불량 ≤ 투입), 중복 검증을 수행합니다.
         /// </summary>
-        /// <param name="lot">생성할 LOT 정보 (LotQty는 이 메서드 내부에서 GoodQty로 자동 설정됨)</param>
         /// <param name="result">등록할 사출실적 정보</param>
-        /// <exception cref="ArgumentException">필수값이 유효하지 않거나, 수량 관계가 맞지 않거나, LOT번호가 중복인 경우</exception>
-        public void RegisterInjectionResult(LotMasterDto lot, InjectionResultDto result)
+        /// <exception cref="ArgumentException">필수값이 유효하지 않거나, 수량 관계가 맞지 않거나, 작업지시가 등록 대상이 아닌 경우</exception>
+        public string RegisterInjectionResult(InjectionResultDto result)
         {
             // 1. 필수 선택값 검증 (작업지시/공정/설비)
             if (result.WorkOrderId <= 0)
@@ -75,23 +56,11 @@ namespace MonamiMes.WinForms.Services
                 throw new ArgumentException("작업지시를 선택해야 합니다.");
             }
 
-            if (result.ProcessId <= 0)
-            {
-                throw new ArgumentException("공정을 선택해야 합니다.");
-            }
-
             if (result.EquipmentId <= 0)
             {
                 throw new ArgumentException("설비를 선택해야 합니다.");
             }
 
-            // 2. LOT번호 필수 입력 검증
-            if (string.IsNullOrWhiteSpace(lot.LotNo))
-            {
-                throw new ArgumentException("LOT번호는 필수 입력 항목입니다.");
-            }
-
-            // 3. 투입수량 검증 (DB의 CHECK (InputQty > 0) 제약과 동일한 규칙을 Service 단에서도 미리 검증)
             if (result.InputQty <= 0)
             {
                 throw new ArgumentException("투입수량은 0보다 커야 합니다.");
@@ -123,19 +92,13 @@ namespace MonamiMes.WinForms.Services
                 throw new ArgumentException("불량수량이 있는 경우 불량유형을 반드시 선택해야 합니다.");
             }
 
-            // 7. LOT번호 중복 검증
-            bool isDuplicate = _lotMasterRepository.ExistsByLotNo(lot.LotNo);
-
-            if (isDuplicate)
+            // 불량이 없으면 불량유형은 저장하지 않음
+            if (result.DefectQty == 0)
             {
-                throw new ArgumentException($"이미 존재하는 LOT번호입니다. (LOT번호: {lot.LotNo})");
+                result.DefectTypeId = null;
             }
 
-            // 8. LOT의 생성수량은 이번 실적의 양품수량과 동일해야 함
-            lot.LotQty = result.GoodQty;
-
-            // 9. 검증 통과 시 트랜잭션으로 LOT 생성 + 실적 등록을 함께 처리
-            _injectionResultRepository.RegisterInjectionResult(lot, result);
+            return _injectionResultRepository.RegisterInjectionResult(result);
         }
     }
 }

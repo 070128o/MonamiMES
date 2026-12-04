@@ -27,13 +27,8 @@ namespace MonamiMes.WinForms.Services
             return _salesOrderMasterRepository.GetFinishedItemList();
         }
 
-        public void RegisterSalesOrder(SalesOrderMasterDto so)
+        public (string SoNo, int WorkOrderCount) RegisterSalesOrder(SalesOrderMasterDto so)
         {
-            if (string.IsNullOrWhiteSpace(so.SoNo))
-            {
-                throw new ArgumentException("수주번호는 필수 입력 항목입니다.");
-            }
-
             if (so.ItemId <= 0)
             {
                 throw new ArgumentException("수주할 완제품을 선택해야 합니다.");
@@ -49,15 +44,8 @@ namespace MonamiMes.WinForms.Services
                 throw new ArgumentException("납품예정일은 오늘 이후 날짜여야 합니다.");
             }
 
-            bool isDuplicate = _salesOrderMasterRepository.ExistsBySoNo(so.SoNo);
-
-            if (isDuplicate)
-            {
-                throw new ArgumentException($"이미 존재하는 수주번호입니다. (수주번호: {so.SoNo})");
-            }
-
-            so.SoStatus = "WAIT";
-            _salesOrderMasterRepository.Insert(so);
+            // 수주번호는 Repository 트랜잭션에서 자동 채번
+            return _salesOrderMasterRepository.InsertWithWorkOrders(so);
         }
     }
 }

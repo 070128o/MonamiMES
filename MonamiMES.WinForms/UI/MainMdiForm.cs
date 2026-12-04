@@ -18,6 +18,13 @@ namespace MonamiMes.WinForms.UI
             var menuItemRouting = new ToolStripMenuItem("품목별 공정순서");
             menuItemRouting.Click += menuItemRouting_Click;
             menuMasterDate.DropDownItems.Add(menuItemRouting);
+
+            var menuDefectRecord = new ToolStripMenuItem("불량 등록");
+            menuDefectRecord.Click += menuDefectRecord_Click;
+            menuProcessManagement.DropDownItems.Add(menuDefectRecord);
+
+            menuInjectionResult.Text = "중간공정 실적 등록";
+            menuAssemblyResult.Text = "최종공정 실적 등록";
         }
 
         private void menuStripMain_ItemClicked(object sender, ToolStripItemClickedEventArgs e)
@@ -384,6 +391,25 @@ namespace MonamiMes.WinForms.UI
             var formItemRouting = new FormItemRouting();
             formItemRouting.MdiParent = this;
             formItemRouting.Show();
+        }
+
+        /// <summary>
+        /// [공정관리 > 불량 등록] 메뉴 클릭
+        /// </summary>
+        private void menuDefectRecord_Click(object? sender, EventArgs e)
+        {
+            foreach (Form childForm in this.MdiChildren)
+            {
+                if (childForm is FormDefectRecord)
+                {
+                    childForm.Activate();
+                    return;
+                }
+            }
+
+            var formDefectRecord = new FormDefectRecord();
+            formDefectRecord.MdiParent = this;
+            formDefectRecord.Show();
         }
     }
 }

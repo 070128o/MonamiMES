@@ -80,7 +80,7 @@
             // 
             // numShippedQty
             // 
-            numShippedQty.Increment = new decimal(new int[] { 99999, 0, 0, 0 });
+            numShippedQty.Maximum = new decimal(new int[] { 99999, 0, 0, 0 });
             numShippedQty.Location = new Point(95, 62);
             numShippedQty.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
             numShippedQty.Name = "numShippedQty";

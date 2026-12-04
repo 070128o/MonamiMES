@@ -35,9 +35,10 @@ namespace MonamiMes.WinForms.UI
             try
             {
                 var list = _salesShippingService.GetWaitingSoListForCombo();
-                cmbSo.DataSource = list;
-                cmbSo.DisplayMember = "SoNo";
+                cmbSo.DisplayMember = "DisplayName";
                 cmbSo.ValueMember = "SoId";
+                cmbSo.DropDownWidth = 420;
+                cmbSo.DataSource = list;
             }
             catch (Exception ex)
             {
@@ -88,10 +89,10 @@ namespace MonamiMes.WinForms.UI
 
             try
             {
-                _salesShippingService.RegisterShipping(selectedSo, newShipping);
+                int remain = _salesShippingService.RegisterShipping(newShipping);
 
                 MessageBox.Show(
-                    "PDA 출하 처리가 완료되었습니다.",
+                    $"PDA 출하 처리가 완료되었습니다.\n수주 잔량: {remain}",
                     "처리 완료", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 numShippedQty.Value = 1;

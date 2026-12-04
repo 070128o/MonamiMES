@@ -31,9 +31,10 @@ namespace MonamiMes.WinForms.UI
             try
             {
                 var list = _salesShippingService.GetWaitingSoListForCombo();
-                cmbSo.DataSource = list;
-                cmbSo.DisplayMember = "SoNo";
+                cmbSo.DisplayMember = "DisplayName";
                 cmbSo.ValueMember = "SoId";
+                cmbSo.DropDownWidth = 420;
+                cmbSo.DataSource = list;
             }
             catch (Exception ex)
             {
@@ -84,10 +85,10 @@ namespace MonamiMes.WinForms.UI
 
             try
             {
-                _salesShippingService.RegisterShipping(selectedSo, newShipping);
+                int remain = _salesShippingService.RegisterShipping(newShipping);
 
                 MessageBox.Show(
-                    "영업출하가 정상적으로 등록되었습니다.",
+                    $"영업출하가 정상적으로 등록되었습니다.\n수주 잔량: {remain}",
                     "등록 완료", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 ClearInputFields();

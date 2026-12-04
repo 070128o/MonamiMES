@@ -3,54 +3,34 @@
 namespace MonamiMes.WinForms.Models
 {
     /// <summary>
-    /// 작업지시(WorkOrderMaster) 테이블과 1:1 매핑되는 데이터 전달 객체(DTO)
-    /// 생산할 품목/수량/납기 및 작지상태(대기/진행/완료/취소)를 표현
+    /// 작업지시(WorkOrderMaster) DTO. 수주에서 생성된 작업지시는 SoId/ProcessId/ProcessSeq를 가짐
     /// </summary>
     public class WorkOrderMasterDto
     {
-        /// <summary>
-        /// 작업지시 고유 ID (PK, IDENTITY)
-        /// </summary>
         public int WorkOrderId { get; set; }
-
-        /// <summary>
-        /// 작업지시번호 ex) "WO-20260915-001"
-        /// </summary>
         public string WorkOrderNo { get; set; } = string.Empty;
-
-        /// <summary>
-        /// 생산 대상 품목 ID (FK -> ItemMaster.ItemId)
-        /// </summary>
         public int ItemId { get; set; }
-
-        /// <summary>
-        /// 지시수량 (EA)
-        /// </summary>
         public int OrderQty { get; set; }
-
-        /// <summary>
-        /// 작지상태: "WAIT"(대기), "PROGRESS"(진행), "DONE"(완료), "CANCEL"(취소)
-        /// </summary>
         public string OrderStatus { get; set; } = "WAIT";
-
-        /// <summary>
-        /// 납기일자
-        /// </summary>
         public DateTime DueDate { get; set; }
-
-        /// <summary>
-        /// 등록일시
-        /// </summary>
         public DateTime CreatedDate { get; set; }
 
-        /// <summary>
-        /// 화면 표시용: 생산 대상 품목명 (JOIN 조회 결과, DB 테이블에는 없는 필드)
-        /// </summary>
-        public string ItemName { get; set; } = string.Empty;
+        public int? SoId { get; set; }        // 기존 수동 작업지시는 null
+        public int? ProcessId { get; set; }
+        public int? ProcessSeq { get; set; }
 
-        /// <summary>
-        /// 화면 표시용: 생산 대상 품목코드 (JOIN 조회 결과, DB 테이블에는 없는 필드)
-        /// </summary>
+        // ===== 화면 표시용: JOIN 조회 결과 =====
+        public string ItemName { get; set; } = string.Empty;
         public string ItemCode { get; set; } = string.Empty;
+        public string SoNo { get; set; } = string.Empty;
+        public string ProcessName { get; set; } = string.Empty;
+        public string ProcessType { get; set; } = string.Empty;
+        public int LotQty { get; set; }       // 해당 공정 LOT의 현재 양품수량
+
+        // 공정 LOT 번호 ex) 20261204-001-001
+        public string LotNo => ProcessSeq.HasValue && SoNo.Length > 0 ? $"{SoNo}-{ProcessSeq.Value:D3}" : string.Empty;
+
+        // 콤보박스 표시용
+        public string DisplayName => $"{LotNo} {ProcessName} (양품 {LotQty}/{OrderQty})";
     }
 }
