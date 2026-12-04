@@ -13,6 +13,11 @@ namespace MonamiMes.WinForms.UI
         public MainMdiForm()
         {
             InitializeComponent();
+
+            // 디자이너 수정 없이 [기준정보관리] 메뉴에 공정순서 항목을 추가
+            var menuItemRouting = new ToolStripMenuItem("품목별 공정순서");
+            menuItemRouting.Click += menuItemRouting_Click;
+            menuMasterDate.DropDownItems.Add(menuItemRouting);
         }
 
         private void menuStripMain_ItemClicked(object sender, ToolStripItemClickedEventArgs e)
@@ -360,6 +365,25 @@ namespace MonamiMes.WinForms.UI
             var formPdaShipping = new FormPdaShipping();
             formPdaShipping.MdiParent = this;
             formPdaShipping.Show();
+        }
+
+        /// <summary>
+        /// [기준정보관리 > 품목별 공정순서] 메뉴 클릭
+        /// </summary>
+        private void menuItemRouting_Click(object? sender, EventArgs e)
+        {
+            foreach (Form childForm in this.MdiChildren)
+            {
+                if (childForm is FormItemRouting)
+                {
+                    childForm.Activate();
+                    return;
+                }
+            }
+
+            var formItemRouting = new FormItemRouting();
+            formItemRouting.MdiParent = this;
+            formItemRouting.Show();
         }
     }
 }
