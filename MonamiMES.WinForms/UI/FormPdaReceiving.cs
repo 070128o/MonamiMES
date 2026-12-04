@@ -61,6 +61,7 @@ namespace MonamiMes.WinForms.UI
                 dgvPdaReceivingList.Columns["ItemCode"].HeaderText = "품목코드";
                 dgvPdaReceivingList.Columns["ItemName"].HeaderText = "품목명";
                 dgvPdaReceivingList.Columns["OrderQty"].HeaderText = "발주수량";
+                dgvPdaReceivingList.Columns["LotNo"].HeaderText = "원자재 LOT번호";
             }
             catch (Exception ex)
             {
@@ -88,10 +89,10 @@ namespace MonamiMes.WinForms.UI
 
             try
             {
-                _purchaseReceivingService.RegisterReceiving(selectedPo, newReceiving);
+                string lotNo = _purchaseReceivingService.RegisterReceiving(selectedPo, newReceiving);
 
                 MessageBox.Show(
-                    "PDA 입고 처리가 완료되었습니다.",
+                    $"PDA 입고 처리가 완료되었습니다.\n원자재 LOT번호: {lotNo}",
                     "처리 완료", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 numReceivedQty.Value = 1;
@@ -113,3 +114,5 @@ namespace MonamiMes.WinForms.UI
         }
     }
 }
+
+

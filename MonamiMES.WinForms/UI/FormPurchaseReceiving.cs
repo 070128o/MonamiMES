@@ -56,6 +56,7 @@ namespace MonamiMes.WinForms.UI
                 dgvReceivingList.Columns["ItemCode"].HeaderText = "품목코드";
                 dgvReceivingList.Columns["ItemName"].HeaderText = "품목명";
                 dgvReceivingList.Columns["OrderQty"].HeaderText = "발주수량";
+                dgvReceivingList.Columns["LotNo"].HeaderText = "원자재 LOT번호";
             }
             catch (Exception ex)
             {
@@ -84,10 +85,10 @@ namespace MonamiMes.WinForms.UI
 
             try
             {
-                _purchaseReceivingService.RegisterReceiving(selectedPo, newReceiving);
+                string lotNo = _purchaseReceivingService.RegisterReceiving(selectedPo, newReceiving);
 
                 MessageBox.Show(
-                    "구매입고가 정상적으로 등록되었습니다.",
+                    $"구매입고가 정상적으로 등록되었습니다.\n원자재 LOT번호: {lotNo}",
                     "등록 완료", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 ClearInputFields();
@@ -124,3 +125,6 @@ namespace MonamiMes.WinForms.UI
         }
     }
 }
+
+
+

@@ -18,5 +18,8 @@ namespace MonamiMes.WinForms.Models
         public string ItemCode { get; set; } = string.Empty;
         public string ItemName { get; set; } = string.Empty;
         public int OrderQty { get; set; }
+        public string LotNo { get; set; } = string.Empty;   // 입고 시 생성된 원자재 LOT ex) RM-20261204-001
     }
 }
+
+

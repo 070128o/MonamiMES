@@ -21,10 +21,11 @@ namespace MonamiMes.WinForms.Repositories
 
             const string query = @"
                 SELECT r.ReceivingId, r.PoId, r.ReceivedQty, r.ReceivedDate,
-                       p.PoNo, p.OrderQty, i.ItemCode, i.ItemName
+                       p.PoNo, p.OrderQty, i.ItemCode, i.ItemName, l.LotNo
                 FROM dbo.PurchaseReceiving r
                 INNER JOIN dbo.PurchaseOrderMaster p ON r.PoId = p.PoId
                 INNER JOIN dbo.ItemMaster i ON p.ItemId = i.ItemId
+                LEFT JOIN dbo.LotMaster l ON r.LotId = l.LotId
                 ORDER BY r.ReceivingId DESC;";
 
             using (var connection = new SqlConnection(DbConfig.ConnectionString))
@@ -47,7 +48,11 @@ namespace MonamiMes.WinForms.Repositories
                                 PoNo = reader.GetString(reader.GetOrdinal("PoNo")),
                                 OrderQty = reader.GetInt32(reader.GetOrdinal("OrderQty")),
                                 ItemCode = reader.GetString(reader.GetOrdinal("ItemCode")),
-                                ItemName = reader.GetString(reader.GetOrdinal("ItemName"))
+                                ItemName = reader.GetString(reader.GetOrdinal("ItemName")),
+                                // 기존 입고 건은 LOT가 없으므로 빈 값
+                                LotNo = reader.IsDBNull(reader.GetOrdinal("LotNo"))
+                                    ? string.Empty
+                                    : reader.GetString(reader.GetOrdinal("LotNo"))
                             });
                         }
                     }
@@ -62,10 +67,10 @@ namespace MonamiMes.WinForms.Repositories
         }
 
         /// <summary>
-        /// 입고를 등록하고, 동시에 대상 발주의 상태를 'RECEIVED'로 변경합니다.
-        /// 두 작업을 하나의 트랜잭션으로 묶어, 하나라도 실패하면 전체를 취소(Rollback)합니다.
+        /// 발주상태 변경, 원자재 LOT 생성, 입고 등록을 하나의 트랜잭션으로 처리합니다.
         /// </summary>
-        public void RegisterReceiving(PurchaseReceivingDto receiving)
+        /// <returns>생성된 원자재 LOT 번호</returns>
+        public string RegisterReceiving(PurchaseReceivingDto receiving)
         {
             using (var connection = new SqlConnection(DbConfig.ConnectionString))
             {
@@ -75,29 +80,63 @@ namespace MonamiMes.WinForms.Repositories
                 {
                     try
                     {
+                        // 1. 대기 상태인 발주만 RECEIVED로 변경 (중복 입고 방지)
+                        const string updateQuery = @"
+                            UPDATE dbo.PurchaseOrderMaster
+                            SET PoStatus = 'RECEIVED'
+                            OUTPUT INSERTED.ItemId
+                            WHERE PoId = @PoId AND PoStatus = 'WAIT';";
+
+                        int itemId;
+                        using (var updateCommand = new SqlCommand(updateQuery, connection, transaction))
+                        {
+                            updateCommand.Parameters.AddWithValue("@PoId", receiving.PoId);
+
+                            if (updateCommand.ExecuteScalar() is not int foundItemId)
+                            {
+                                throw new ArgumentException("이미 입고되었거나 취소된 발주입니다. 목록을 다시 조회해주세요.");
+                            }
+
+                            itemId = foundItemId;
+                        }
+
+                        // 2. 원자재 LOT 생성
+                        string lotNo = CreateRawLotNo(connection, transaction);
+
+                        const string lotInsertQuery = @"
+                            INSERT INTO dbo.LotMaster (LotNo, ItemId, LotQty)
+                            OUTPUT INSERTED.LotId
+                            VALUES (@LotNo, @ItemId, @LotQty);";
+
+                        int lotId;
+                        using (var lotCommand = new SqlCommand(lotInsertQuery, connection, transaction))
+                        {
+                            lotCommand.Parameters.AddWithValue("@LotNo", lotNo);
+                            lotCommand.Parameters.AddWithValue("@ItemId", itemId);
+                            lotCommand.Parameters.AddWithValue("@LotQty", receiving.ReceivedQty);
+                            lotId = (int)lotCommand.ExecuteScalar();
+                        }
+
+                        // 3. 입고 내역 등록 (생성한 LOT 연결)
                         const string insertQuery = @"
-                            INSERT INTO dbo.PurchaseReceiving (PoId, ReceivedQty)
-                            VALUES (@PoId, @ReceivedQty);";
+                            INSERT INTO dbo.PurchaseReceiving (PoId, ReceivedQty, LotId)
+                            VALUES (@PoId, @ReceivedQty, @LotId);";
 
                         using (var insertCommand = new SqlCommand(insertQuery, connection, transaction))
                         {
                             insertCommand.Parameters.AddWithValue("@PoId", receiving.PoId);
                             insertCommand.Parameters.AddWithValue("@ReceivedQty", receiving.ReceivedQty);
+                            insertCommand.Parameters.AddWithValue("@LotId", lotId);
                             insertCommand.ExecuteNonQuery();
                         }
 
-                        const string updateQuery = @"
-                            UPDATE dbo.PurchaseOrderMaster
-                            SET PoStatus = 'RECEIVED'
-                            WHERE PoId = @PoId;";
-
-                        using (var updateCommand = new SqlCommand(updateQuery, connection, transaction))
-                        {
-                            updateCommand.Parameters.AddWithValue("@PoId", receiving.PoId);
-                            updateCommand.ExecuteNonQuery();
-                        }
-
                         transaction.Commit();
+                        return lotNo;
+                    }
+                    catch (ArgumentException)
+                    {
+                        transaction.Rollback();
+                        throw;
                     }
                     catch (Exception ex)
                     {
@@ -105,6 +144,33 @@ namespace MonamiMes.WinForms.Repositories
                         throw new Exception("구매입고 등록 중 오류가 발생하여 전체 처리가 취소되었습니다.", ex);
                     }
                 }
+            }
+        }
+
+        /// <summary>
+        /// 원자재 LOT 번호를 채번합니다. ex) RM-20261204-001
+        /// </summary>
+        private static string CreateRawLotNo(SqlConnection connection, SqlTransaction transaction)
+        {
+            string prefix = $"RM-{DateTime.Today:yyyyMMdd}-";
+
+            // UPDLOCK, HOLDLOCK: 트랜잭션이 끝날 때까지 다른 사용자가 같은 번호를 가져가지 못하게 잠금
+            const string query = @"
+                SELECT ISNULL(MAX(CAST(RIGHT(LotNo, 3) AS INT)), 0)
+                FROM dbo.LotMaster WITH (UPDLOCK, HOLDLOCK)
+                WHERE LotNo LIKE @Prefix + '[0-9][0-9][0-9]';";
+
+            using (var command = new SqlCommand(query, connection, transaction))
+            {
+                command.Parameters.AddWithValue("@Prefix", prefix);
+                int next = (int)command.ExecuteScalar() + 1;
+
+                if (next > 999)
+                {
+                    throw new ArgumentException("오늘 생성할 수 있는 원자재 LOT 번호(999개)를 모두 사용했습니다.");
+                }
+
+                return $"{prefix}{next:D3}";
             }
         }
 
@@ -160,3 +226,5 @@ namespace MonamiMes.WinForms.Repositories
         }
     }
 }
+
+

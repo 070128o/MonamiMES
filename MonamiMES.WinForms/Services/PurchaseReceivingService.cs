@@ -33,7 +33,7 @@ namespace MonamiMes.WinForms.Services
         /// </summary>
         /// <param name="selectedPo">사용자가 선택한 발주 정보 (발주수량 비교용)</param>
         /// <param name="receiving">등록할 입고 정보</param>
-        public void RegisterReceiving(PurchaseOrderMasterDto selectedPo, PurchaseReceivingDto receiving)
+        public string RegisterReceiving(PurchaseOrderMasterDto selectedPo, PurchaseReceivingDto receiving)
         {
             if (receiving.PoId <= 0)
             {
@@ -54,7 +54,9 @@ namespace MonamiMes.WinForms.Services
                     $"입고수량({receiving.ReceivedQty})은 발주수량({selectedPo.OrderQty})을 초과할 수 없습니다.");
             }
 
-            _purchaseReceivingRepository.RegisterReceiving(receiving);
+            return _purchaseReceivingRepository.RegisterReceiving(receiving);
         }
     }
 }
+
+
