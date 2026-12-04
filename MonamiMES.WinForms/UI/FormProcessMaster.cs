@@ -30,13 +30,13 @@ namespace MonamiMes.WinForms.UI
         }
 
         /// <summary>
-        /// 공정구분(cmbProcessType) 콤보박스에 INJECTION/ASSEMBLY 항목을 채웁니다.
+        /// 공정구분(cmbProcessType) 콤보박스에 INJECTION/ASSEMBLY 항목을 한글로 채웁니다. (저장값은 코드)
         /// </summary>
         private void InitProcessTypeComboBox()
         {
-            cmbProcessType.Items.Clear();
-            cmbProcessType.Items.Add("INJECTION");
-            cmbProcessType.Items.Add("ASSEMBLY");
+            cmbProcessType.DisplayMember = "Name";
+            cmbProcessType.ValueMember = "Code";
+            cmbProcessType.DataSource = ProcessTypeCode.GetOptions();
             cmbProcessType.SelectedIndex = 0;
         }
 
@@ -52,7 +52,9 @@ namespace MonamiMes.WinForms.UI
                 dgvProcessList.Columns["ProcessId"].HeaderText = "번호";
                 dgvProcessList.Columns["ProcessCode"].HeaderText = "공정코드";
                 dgvProcessList.Columns["ProcessName"].HeaderText = "공정명";
-                dgvProcessList.Columns["ProcessType"].HeaderText = "공정구분";
+                dgvProcessList.Columns["ProcessType"].Visible = false;
+                dgvProcessList.Columns["ProcessTypeName"].HeaderText = "공정구분";
+                dgvProcessList.Columns["ProcessTypeName"].DisplayIndex = 3;
                 dgvProcessList.Columns["UseYn"].HeaderText = "사용여부";
                 dgvProcessList.Columns["CreatedDate"].HeaderText = "등록일시";
             }
@@ -75,7 +77,7 @@ namespace MonamiMes.WinForms.UI
             {
                 ProcessCode = txtProcessCode.Text.Trim(),
                 ProcessName = txtProcessName.Text.Trim(),
-                ProcessType = cmbProcessType.SelectedItem?.ToString() ?? string.Empty,
+                ProcessType = cmbProcessType.SelectedValue as string ?? string.Empty,
                 UseYn = chkUseYn.Checked ? "Y" : "N"
             };
 

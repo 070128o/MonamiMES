@@ -30,13 +30,13 @@ namespace MonamiMes.WinForms.UI
         }
 
         /// <summary>
-        /// 발생공정구분(cmbProcessType) 콤보박스에 INJECTION/ASSEMBLY 항목을 채웁니다.
+        /// 발생공정구분(cmbProcessType) 콤보박스에 INJECTION/ASSEMBLY 항목을 한글로 채웁니다. (저장값은 코드)
         /// </summary>
         private void InitProcessTypeComboBox()
         {
-            cmbProcessType.Items.Clear();
-            cmbProcessType.Items.Add("INJECTION");
-            cmbProcessType.Items.Add("ASSEMBLY");
+            cmbProcessType.DisplayMember = "Name";
+            cmbProcessType.ValueMember = "Code";
+            cmbProcessType.DataSource = ProcessTypeCode.GetOptions();
             cmbProcessType.SelectedIndex = 0;
         }
 
@@ -52,7 +52,9 @@ namespace MonamiMes.WinForms.UI
                 dgvDefectTypeList.Columns["DefectTypeId"].HeaderText = "번호";
                 dgvDefectTypeList.Columns["DefectCode"].HeaderText = "불량코드";
                 dgvDefectTypeList.Columns["DefectName"].HeaderText = "불량유형명";
-                dgvDefectTypeList.Columns["ProcessType"].HeaderText = "발생공정구분";
+                dgvDefectTypeList.Columns["ProcessType"].Visible = false;
+                dgvDefectTypeList.Columns["ProcessTypeName"].HeaderText = "발생공정구분";
+                dgvDefectTypeList.Columns["ProcessTypeName"].DisplayIndex = 3;
                 dgvDefectTypeList.Columns["UseYn"].HeaderText = "사용여부";
                 dgvDefectTypeList.Columns["CreatedDate"].HeaderText = "등록일시";
             }
@@ -75,7 +77,7 @@ namespace MonamiMes.WinForms.UI
             {
                 DefectCode = txtDefectCode.Text.Trim(),
                 DefectName = txtDefectName.Text.Trim(),
-                ProcessType = cmbProcessType.SelectedItem?.ToString() ?? string.Empty,
+                ProcessType = cmbProcessType.SelectedValue as string ?? string.Empty,
                 UseYn = chkUseYn.Checked ? "Y" : "N"
             };
 

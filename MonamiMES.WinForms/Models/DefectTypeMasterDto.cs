@@ -29,6 +29,11 @@ namespace MonamiMes.WinForms.Models
         public string ProcessType { get; set; } = string.Empty;
 
         /// <summary>
+        /// 화면 표시용 공정구분 한글명 (DB 컬럼 아님)
+        /// </summary>
+        public string ProcessTypeName => ProcessTypeCode.ToName(ProcessType);
+
+        /// <summary>
         /// 사용 여부 (Y/N)
         /// </summary>
         public string UseYn { get; set; } = "Y";

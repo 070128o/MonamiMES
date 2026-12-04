@@ -18,7 +18,6 @@ namespace MonamiMes.WinForms.Models
         public string ProcessCode { get; set; } = string.Empty;
         public string ProcessName { get; set; } = string.Empty;
         public string ProcessType { get; set; } = string.Empty;
-        public string ProcessTypeName => ProcessType == "INJECTION" ? "사출" :
-                                         ProcessType == "ASSEMBLY" ? "조립/검사" : ProcessType;
+        public string ProcessTypeName => ProcessTypeCode.ToName(ProcessType);
     }
 }

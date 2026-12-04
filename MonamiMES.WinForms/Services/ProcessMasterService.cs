@@ -53,7 +53,7 @@ namespace MonamiMes.WinForms.Services
             if (Array.IndexOf(ValidProcessTypes, process.ProcessType) < 0)
             {
                 throw new ArgumentException(
-                    "공정구분은 INJECTION(사출), ASSEMBLY(조립/검사) 중 하나여야 합니다.");
+                    "공정구분은 사출, 조립/검사 중 하나여야 합니다.");
             }
 
             // 3. 중복 등록 검증 (공정코드 중복 여부)
@@ -69,3 +69,4 @@ namespace MonamiMes.WinForms.Services
         }
     }
 }
+

@@ -23,7 +23,11 @@ namespace MonamiMes.WinForms.UI
         {
             try
             {
-                dgvWorkOrderList.DataSource = _workOrderMasterService.GetWorkOrderList();
+                var list = _workOrderMasterService.GetWorkOrderList();
+
+                // 바인딩을 끊었다가 다시 연결해 이전 행 상태가 남지 않도록 함
+                dgvWorkOrderList.DataSource = null;
+                dgvWorkOrderList.DataSource = list;
 
                 foreach (DataGridViewColumn column in dgvWorkOrderList.Columns)
                 {
@@ -53,6 +57,23 @@ namespace MonamiMes.WinForms.UI
             }
         }
 
+        // 목록을 다시 조회하고 작업하던 행을 다시 선택
+        private void ReloadAndSelect(int workOrderId)
+        {
+            LoadWorkOrderGrid();
+
+            foreach (DataGridViewRow row in dgvWorkOrderList.Rows)
+            {
+                if (row.DataBoundItem is WorkOrderMasterDto item && item.WorkOrderId == workOrderId)
+                {
+                    dgvWorkOrderList.CurrentCell = row.Cells["WorkOrderNo"];
+                    break;
+                }
+            }
+
+            dgvWorkOrderList.Refresh();
+        }
+
         private void btnRefresh_Click(object? sender, EventArgs e)
         {
             LoadWorkOrderGrid();
@@ -79,10 +100,16 @@ namespace MonamiMes.WinForms.UI
             try
             {
                 _workOrderMasterService.CancelWorkOrder(selected);
-                LoadWorkOrderGrid();
+
+                // 완료 알림을 띄우기 전에 목록부터 갱신
+                ReloadAndSelect(selected.WorkOrderId);
+                MessageBox.Show("취소 처리되었습니다.",
+                    "취소 완료", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (ArgumentException ex)
             {
+                // 다른 화면에서 상태가 바뀐 경우를 위해 거부되어도 목록을 갱신
+                ReloadAndSelect(selected.WorkOrderId);
                 MessageBox.Show(ex.Message, "취소 확인", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (Exception ex)

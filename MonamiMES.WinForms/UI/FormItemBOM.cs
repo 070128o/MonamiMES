@@ -78,12 +78,37 @@ namespace MonamiMes.WinForms.UI
                 dgvBomList.Columns["ParentItemName"].HeaderText = "상위품목명";
                 dgvBomList.Columns["ChildItemCode"].HeaderText = "구성품목코드";
                 dgvBomList.Columns["ChildItemName"].HeaderText = "구성품목명";
+
+                ArrangeBomColumns();
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
                     "BOM 목록 조회 중 오류가 발생했습니다.\n" + ex.Message,
                     "조회 오류", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// 그리드 컬럼 순서와 너비를 지정합니다.
+        /// 너비는 글자 길이에 맞춰 자동 조정(화면 배율 대응)하고, 최소 너비를 함께 지정
+        /// </summary>
+        private void ArrangeBomColumns()
+        {
+            (string Name, int MinWidth)[] columns =
+            {
+                ("BomId", 60), ("ParentItemCode", 110), ("ParentItemName", 140),
+                ("ChildItemCode", 110), ("ChildItemName", 140), ("RequiredQty", 70),
+                ("CreatedDate", 150), ("UseYn", 70)
+            };
+
+            for (int i = 0; i < columns.Length; i++)
+            {
+                var column = dgvBomList.Columns[columns[i].Name]!;
+                column.DisplayIndex = i;
+                column.MinimumWidth = columns[i].MinWidth;
+                column.HeaderCell.Style.WrapMode = DataGridViewTriState.False;
+                column.AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells;
             }
         }
 

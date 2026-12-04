@@ -1,40 +1,93 @@
 # MES
 
 볼펜(모나미153) 생산 공정을 대상으로 한 **제조실행시스템(MES, Manufacturing Execution System)** 데스크톱 애플리케이션입니다.
-작업지시 → 사출 → 조립/검사 → LOT 추적 → 구매/영업(입고·출하)까지, 생산 현장의 데이터 흐름을 하나의 MDI 프로그램에서 등록하고 조회합니다.
+구매입고(원자재 LOT) → 수주 → 작업지시 자동 생성 → 공정실적/불량 → 출하까지의 데이터 흐름을 하나의 MDI 프로그램에서 등록하고 조회합니다.
 
 | | |
 |---|---|
 | **UI** | C# / .NET 10 WinForms (MDI) |
 | **DB** | Microsoft SQL Server (Windows 통합 인증) |
 | **데이터 접근** | ADO.NET (`Microsoft.Data.SqlClient`), Parameterized Query |
-| **아키텍처** | 4-Tier — Model(DTO) / Repository / Service / UI |
+| **아키텍처** | 4-Tier: Model(DTO) / Repository / Service / UI |
 | **개발 환경** | Windows 11 ARM64 (Apple Silicon UTM VM), Visual Studio, SSMS |
+
+---
+
+## v2 변경 사항
+
+| 구분 | 내용 |
+|---|---|
+| 품목정보 | 품목구분 한글 표시(원자재/반제품/완제품), 행 선택 후 수정. 품목코드는 수정 불가, 참조 중인 품목은 구분 변경 불가 |
+| BOM | 상위품목은 완제품만 등록 가능, 그리드 컬럼 순서·너비 정리 |
+| 공정순서 | **품목별 공정순서** 화면 신설 (`ItemRouting`) |
+| 구매입고 | 입고 시 원자재 LOT 자동 생성 (`RM-YYYYMMDD-NNN`), 중복 입고 차단 |
+| 영업수주 | 수주번호 자동 채번(`YYYYMMDD-NNN`), 공정순서대로 작업지시 자동 생성 |
+| 작업지시 | 수동 등록·진행·완료 버튼 제거. 조회/새로고침/취소만 제공 |
+| 공정실적 | 중간공정/최종공정 화면 분리, 공정별 설비·불량유형 필터, LOT 누적 |
+| 불량 등록 | **불량 등록** 화면 신설 (`DefectRecord`) |
+| 영업출하 | 부분출하 허용, 수주 잔량·완제품 재고 검증 (PDA 출하 동일) |
+| 표시 | 공정구분을 모든 입력·조회 화면에서 한글(사출, 조립/검사)로 표시 |
+
+DB에 저장되는 코드값(`RAW/SEMI/FINISHED`, `INJECTION/ASSEMBLY`)은 바뀌지 않았습니다. 공통코드 관리 화면은 코드 자체를 관리하므로 상세코드를 그대로 보여줍니다.
 
 ---
 
 ## 주요 기능
 
-메뉴는 모두 하나의 부모 창(`MainMdiForm`) 안에서 자식 폼으로 열립니다. 같은 화면을 중복으로 열지 않고, 이미 열려 있으면 활성화합니다.
+모든 화면은 `MainMdiForm`의 자식 폼으로 열리며, 이미 열린 화면은 다시 만들지 않고 활성화합니다.
 
 | 메뉴 | 화면 | 설명 |
 |---|---|---|
-| **기준정보관리** | 공통코드 / 품목정보 / 공정정보 / 설비정보 / 불량유형 / 사용자 / BOM | 마스터 데이터 등록·조회. 설비는 공정(FK), BOM은 품목끼리의 자기참조 관계 |
-| **공정관리** | 작업지시 관리 | 작지 등록, 상태 변경 (대기 → 진행 → 완료 / 취소) |
-| | 사출실적 등록 | 투입·양품·불량 수량 등록 + LOT 자동 생성 (트랜잭션) |
-| | 조립/검사실적 등록 | 투입 → 검사 → 양품/불량 등록 + 완제품 LOT 생성 (트랜잭션) |
+| **기준정보관리** | 공통코드 / 품목정보 / 공정정보 / 설비정보 / 불량유형 / 사용자 / BOM / 품목별 공정순서 | 마스터 데이터 |
+| **공정관리** | 작업지시 관리 | 수주에서 생성된 작업지시 조회·취소 |
+| | 중간공정 실적 등록 | 최종공정을 제외한 공정의 실적 |
+| | 최종공정 실적 등록 | 마지막 공정(조립/검사)의 실적, 완제품 재고 발생 |
+| | 불량 등록 | 실적 등록 후 발견한 불량 반영 |
 | **LOT관리** | LOT유형 / LOT등록유형 / LOT 조회 | 분류 마스터, LOT번호 부분 검색 |
-| **구매관리** | 구매발주 / 구매입고 | 발주 등록, 입고 등록 시 발주상태 자동 전환 (트랜잭션) |
-| **영업관리** | 영업수주 / 영업출하 | 수주 등록, 출하 등록 시 수주상태 자동 전환 (트랜잭션) |
-| **PDA연동** | 원자재투입 / 구매입고 / 출하 연동 | 바코드 스캔 입력을 시뮬레이션하는 간소화 화면 (실제 단말기 연동은 아님) |
+| **구매관리** | 구매발주 / 구매입고 | 입고 시 원자재 LOT 생성 |
+| **영업관리** | 영업수주 / 영업출하 | 수주→작업지시, 재고 검증 출하 |
+| **PDA연동** | 원자재투입 / 구매입고 / 출하 | 바코드 스캔을 흉내 낸 간소화 화면 (실제 단말 연동 아님) |
+
+### 업무 흐름
+
+```mermaid
+graph LR
+    R[품목별 공정순서] --> SO[영업수주]
+    SO --> WO[작업지시 자동 생성]
+    WO --> M[중간공정 실적] --> F[최종공정 실적]
+    F --> D[불량 등록]
+    F --> SH[영업출하]
+    PO[구매발주] --> RC[구매입고 · 원자재 LOT]
+```
 
 ### 핵심 비즈니스 규칙
 
-- **수량 관계 검증**: 사출은 `양품 + 불량 ≤ 투입`, 조립/검사는 `검사 ≤ 투입`, `양품 + 불량 ≤ 검사`
-- **상태 전이 제한**: 작업지시는 `WAIT → PROGRESS → DONE`, 완료/취소는 최종 상태
-- **다중 테이블 수량 검증**: 입고수량 ≤ 발주수량, 출하수량 ≤ 수주수량 (DB `CHECK`로 표현 불가 → Service에서 검증)
-- **이중 방어**: DB `CHECK`/`FK`/`UNIQUE` 제약과 Service 검증을 함께 사용 (DB는 최종 방어선, Service는 사용자 친화적 메시지)
-- **트랜잭션**: LOT 생성+실적, 입고+발주상태, 출하+수주상태는 `SqlTransaction`으로 묶어 함께 성공/실패
+**공정순서**
+- 완제품 단위로 등록하며, 같은 공정을 중복할 수 없고 마지막 공정은 조립/검사여야 합니다.
+- 저장하면 해당 품목의 공정순서를 통째로 교체합니다.
+
+**수주 → 작업지시**
+- 작업지시 번호는 `WO-{수주번호}-{PPP}`이며 공정순서마다 1건, 지시수량은 수주수량입니다.
+- 공정순서가 없거나 올바르지 않으면 수주 전체가 저장되지 않습니다.
+- 작업지시 1건을 취소하면 같은 수주의 전체 작업지시와 수주가 함께 취소됩니다. 원자재 투입·실적·출하가 있으면 취소할 수 없습니다.
+
+**실적 / LOT**
+- 공정 LOT 번호는 `{수주번호}-{PPP}` ex) `20261204-001-002`. 같은 작업지시의 실적은 같은 LOT에 누적됩니다.
+- 누적 양품 ≥ 지시수량이면 `DONE`, 미만이면 `PROGRESS`.
+- 수량 검증: 중간공정 화면은 `양품 + 불량 ≤ 투입`, 최종공정 화면은 `검사 ≤ 투입`, `양품 + 불량 ≤ 검사`.
+
+**불량 등록**
+- 실적이 있고 수주가 출하 대기(`WAIT`)인 작업지시만 대상입니다.
+- LOT 수량에서 차감하며, 지시수량에 미달하면 `PROGRESS`로 돌아갑니다.
+- 최종공정 불량은 완제품 재고를 넘길 수 없습니다.
+
+**출하**
+- 출하수량 ≤ 수주 잔량, 출하수량 ≤ 품목 재고.
+- 재고 = 최종실적이 있는 LOT 수량 합 − 품목 누적 출하수량 (다른 수주로 생산한 재고도 사용 가능).
+- 누적 출하 = 수주수량일 때만 `SHIPPED`.
+
+**기존(v1) 데이터**
+- 수주와 연결되지 않은 작업지시는 조회·취소만 가능합니다. 기존 실적·출하는 재고 계산에 포함됩니다.
 
 ---
 
@@ -42,33 +95,30 @@
 
 ```mermaid
 graph TD
-    UI["UI (WinForms)<br/>이벤트 처리 · 컨트롤 바인딩"]
-    SVC["Service (BLL)<br/>검증 · 흐름 제어"]
-    REPO["Repository (DAL)<br/>순수 ADO.NET CRUD"]
-    DB[("MSSQL<br/>MonamiMesDb")]
-    UI --> SVC --> REPO --> DB
+    UI["UI (WinForms)"] --> SVC["Service (BLL)"] --> REPO["Repository (DAL)"] --> DB[("MonamiMesDb")]
 ```
 
 | 계층 | 폴더 | 책임 | 하지 않는 일 |
 |---|---|---|---|
-| Model/DTO | `Models/` | 테이블 1:1 매핑 데이터 객체 | 로직 |
-| Repository | `Repositories/` | SQL 실행, 트랜잭션 | 비즈니스 판단 |
-| Service | `Services/` | 필수값·중복·수량 관계·상태 전이 검증 | SQL 작성 |
-| UI | `UI/` | 입력 수집, Service 호출, 알림창 | DB 직접 접근 |
+| Model/DTO | `Models/` | 데이터 객체, 코드 표시명 매핑(`ItemTypeCode`, `ProcessTypeCode`) | DB 접근 |
+| Repository | `Repositories/` | SQL, 트랜잭션, 잠금 후 확인이 필요한 검증 | 화면 처리 |
+| Service | `Services/` | 필수값·중복·흐름 검증 | SQL 작성 |
+| UI | `UI/` | 입력 수집, Service 호출, 알림 | DB 직접 접근 |
 
-UI는 Repository를 직접 호출하지 않고 항상 `UI → Service → Repository → DB` 순서로만 흐릅니다.
-예외는 Service가 `ArgumentException`(입력값 문제)으로, Repository가 일반 `Exception`(시스템 오류)으로 던지고, UI가 둘을 구분해 경고창/오류창으로 안내합니다.
+- 호출 방향은 `UI → Service → Repository → DB`입니다.
+- 업무 검증 오류는 `ArgumentException`(경고창), 시스템 오류는 `Exception`(오류창)으로 구분합니다. 재고·상태처럼 동시 변경에 민감한 검증은 Repository 트랜잭션 안에서 합니다.
+- 여러 테이블이 함께 바뀌는 처리는 `SqlTransaction`을 사용합니다 (`DbTransactionRunner`, `ProductionSql`).
 
 ### 프로젝트 구조
 
 ```
 MonamiMES/
- ├─ Database/                  DDL 스크립트 (01 ~ 15, 번호 순서대로 실행)
+ ├─ Database/                  DDL 스크립트 (01 ~ 16)
  └─ MonamiMES.WinForms/
-     ├─ Models/                DTO
-     ├─ Repositories/          DbConfig.cs + *Repository.cs
-     ├─ Services/              *Service.cs
-     ├─ UI/                    Form*.cs, MainMdiForm.cs
+     ├─ Models/
+     ├─ Repositories/
+     ├─ Services/
+     ├─ UI/
      └─ Program.cs
 ```
 
@@ -76,140 +126,80 @@ MonamiMES/
 
 ## 데이터베이스
 
-DB명 `MonamiMesDb`, 총 18개 테이블.
+DB명 `MonamiMesDb`, 총 20개 테이블.
 
 | 모듈 | 테이블 |
 |---|---|
-| 기준정보 | `CommonCode`, `ItemMaster`, `ProcessMaster`, `EquipmentMaster`, `DefectTypeMaster`, `UserMaster`, `ItemBOM` |
-| 공정 | `WorkOrderMaster`, `LotMaster`, `InjectionResult`, `AssemblyResult` |
+| 기준정보 | `CommonCode`, `ItemMaster`, `ProcessMaster`, `EquipmentMaster`, `DefectTypeMaster`, `UserMaster`, `ItemBOM`, `ItemRouting` |
+| 공정 | `WorkOrderMaster`, `LotMaster`, `InjectionResult`, `AssemblyResult`, `DefectRecord` |
 | LOT | `LotTypeMaster`, `LotRegTypeMaster` |
 | 구매 | `PurchaseOrderMaster`, `PurchaseReceiving` |
 | 영업 | `SalesOrderMaster`, `SalesShipping` |
 | PDA | `MaterialInput` |
 
-```mermaid
-erDiagram
-    ItemMaster ||--o{ WorkOrderMaster : 생산대상
-    ProcessMaster ||--o{ EquipmentMaster : 소속
-    WorkOrderMaster ||--o{ InjectionResult : 실적
-    WorkOrderMaster ||--o{ AssemblyResult : 실적
-    EquipmentMaster ||--o{ InjectionResult : 설비
-    LotMaster ||--o{ InjectionResult : 생성LOT
-    LotMaster ||--o{ AssemblyResult : 생성LOT
-    DefectTypeMaster ||--o{ InjectionResult : 불량유형
-    ItemMaster ||--o{ ItemBOM : 상위/구성
-    ItemMaster ||--o{ PurchaseOrderMaster : 발주대상
-    PurchaseOrderMaster ||--o{ PurchaseReceiving : 입고
-    ItemMaster ||--o{ SalesOrderMaster : 수주대상
-    SalesOrderMaster ||--o{ SalesShipping : 출하
-    WorkOrderMaster ||--o{ MaterialInput : 투입
-```
-
-> 다이어그램은 핵심 관계만 표시했습니다. 전체 컬럼과 제약은 `Database/` 스크립트를 참고하세요.
+v2에서 추가된 관계
+- `ItemRouting` → `ItemMaster`, `ProcessMaster`
+- `WorkOrderMaster.SoId / ProcessId / ProcessSeq` → 수주·공정 연결 (v1 데이터는 NULL)
+- `PurchaseReceiving.LotId` → `LotMaster`
+- `DefectRecord` → `WorkOrderMaster`, `DefectTypeMaster`
 
 ### DDL 실행 순서
 
-| 파일 | 내용 |
-|---|---|
-| `01_기준정보_DDL.sql` | DB 생성, `CommonCode`, `ItemMaster` |
-| `02_생산정보_DDL.sql` | `ProcessMaster` |
-| `03_설비정보_DDL.sql` | `EquipmentMaster` |
-| `04_품질정보_DDL.sql` | `DefectTypeMaster` |
-| `05_사용자정보_DDL.sql` | `UserMaster` |
-| `06_공정관리_DDL.sql` | `WorkOrderMaster` |
-| `07_사출실적_DDL.sql` | `LotMaster`, `InjectionResult` |
-| `08_최종실적_DDL.sql` | `AssemblyResult` |
-| `09_LOT관리_DDL.sql` | `LotTypeMaster`, `LotRegTypeMaster` |
-| `10_BOM_DDL.sql` | `ItemBOM` |
-| `11_구매관리_DDL.sql` | `PurchaseOrderMaster` |
-| `12_구매입고_DDL.sql` | `PurchaseReceiving` |
-| `13_영업관리_DDL.sql` | `SalesOrderMaster` |
-| `14_영업출하_DDL.sql` | `SalesShipping` |
-| `15_PDA연동_DDL.sql` | `MaterialInput` |
+`01_기준정보` → `02_생산정보` → `03_설비정보` → `04_품질정보` → `05_사용자정보` → `06_공정관리` → `07_사출실적` → `08_최종실적` → `09_LOT관리` → `10_BOM` → `11_구매관리` → `12_구매입고` → `13_영업관리` → `14_영업출하` → `15_PDA연동` → **`16_v2고도화_DDL.sql`**
 
-FK 의존성 때문에 **반드시 번호 순서대로** 실행해야 합니다. 각 스크립트는 `IF OBJECT_ID(...) IS NOT NULL DROP TABLE`로 시작하므로 **재실행하면 해당 테이블의 데이터가 삭제됩니다.**
+- 01~15는 테이블을 DROP 후 생성하므로 **다시 실행하면 데이터가 삭제됩니다.**
+- 16은 기존 데이터를 유지하며 반복 실행할 수 있습니다. v1 DB는 백업 후 16만 실행합니다.
+- `02_생산정보_DDL.sql`에는 `USE MonamiMesDb;`가 없으므로 SSMS에서 대상 DB를 확인하고 실행합니다.
 
 ---
 
 ## 시작하기
 
-### 준비물
+1. Visual Studio(.NET 10, `.NET 데스크톱 개발`)와 SQL Server, SSMS를 준비합니다.
+2. 위 순서대로 DDL을 실행합니다.
+3. `Repositories/DbConfig.cs`의 연결 문자열을 확인합니다.
+   `Server=localhost;Database=MonamiMesDb;Integrated Security=True;TrustServerCertificate=True;`
+4. `MonamiMES.slnx`를 열고 `Ctrl+Shift+B` 후 `F5`.
 
-- Windows 10/11 (x64 또는 ARM64)
-- Visual Studio (.NET 10 지원 버전, "`.NET 데스크톱 개발`" 워크로드)
-- SQL Server + SSMS
-
-### 1. 데이터베이스 생성
-
-1. SSMS에서 Windows 인증으로 접속
-2. `Database/01_기준정보_DDL.sql`부터 `15_PDA연동_DDL.sql`까지 번호 순서대로 실행
-3. 개체 탐색기에서 `MonamiMesDb`에 18개 테이블이 생성됐는지 확인
-
-### 2. 연결 문자열 설정
-
-`MonamiMES.WinForms/Repositories/DbConfig.cs`
-
-```csharp
-public const string ConnectionString =
-    "Server=localhost;Database=MonamiMesDb;Integrated Security=True;TrustServerCertificate=True;";
-```
-
-SQL Server가 Named Instance라면 `Server=localhost\SQLEXPRESS`처럼 수정합니다.
-
-### 3. 빌드 & 실행
-
-1. `MonamiMES.slnx` 열기 (NuGet `Microsoft.Data.SqlClient` 자동 복원)
-2. `Ctrl+Shift+B` — 오류 0개 확인 (nullable 관련 경고는 동작에 영향 없음)
-3. `F5` 실행 → 상단 메뉴에서 화면 선택
-
-### 4. 처음 실행할 때 권장 데이터 입력 순서
-
-화면 간 참조(FK) 때문에 아래 순서로 입력해야 콤보박스가 채워집니다.
+### 처음 실행할 때 입력 순서
 
 | 순서 | 화면 | 예시 |
 |---|---|---|
-| 1 | 공정정보 | `INJ-01 사출1공정 (INJECTION)`, `ASM-01 조립1공정 (ASSEMBLY)` |
-| 2 | 설비정보 | `INJ-M01 사출성형기 1호기 → 사출1공정`, `ASM-M01 조립라인 1호기 → 조립1공정` |
-| 3 | 품목정보 | 완제품 `FG-153-BLK`, 반제품(자루/노크/촉), 원자재(스프링/볼펜심) |
-| 4 | 불량유형 | `DEF-SCR 스크래치 (INJECTION)`, `DEF-DIM 치수불량 (ASSEMBLY)` |
-| 5 | BOM | `FG-153-BLK` 1개 = 부품 5종 각 1개 |
-| 6 | 작업지시 | 완제품 대상 지시 등록 |
-| 7 | 사출 / 조립·검사 실적 | LOT 자동 생성 확인 → LOT 조회에서 검색 |
-| 8 | 구매발주 → 구매입고 | 입고 후 발주상태 `RECEIVED` 확인 |
-| 9 | 영업수주 → 영업출하 | 출하 후 수주상태 `SHIPPED` 확인 |
+| 1 | 공정정보 | `INJ-01 사출1공정 (사출)`, `ASM-01 조립1공정 (조립/검사)` |
+| 2 | 설비정보 | 공정마다 설비 1대 이상 |
+| 3 | 품목정보 | 완제품 `FG-153-BLK`, 반제품, 원자재 |
+| 4 | 불량유형 | `DEF-SCR 스크래치 (사출)`, `DEF-DIM 치수불량 (조립/검사)` |
+| 5 | BOM | 상위품목은 완제품 |
+| 6 | 품목별 공정순서 | 사출1공정 → 조립1공정 |
+| 7 | 구매발주 → 구매입고 | `RM-` LOT 생성 확인 |
+| 8 | 영업수주 | 작업지시 자동 생성 확인 |
+| 9 | 중간공정 → 최종공정 실적 | 설비·불량유형 필터, LOT 확인 |
+| 10 | 불량 등록 | LOT 수량 차감 확인 |
+| 11 | 영업출하 → LOT 조회 | 부분출하, `SHIPPED` 확인 |
 
 ---
 
 ## 코드 컨벤션
 
-- 계층/네임스페이스: `MonamiMes.WinForms.{Models|Repositories|Services|UI}`
-- 컨트롤 접두사: `btn`(버튼), `txt`(텍스트), `cmb`(콤보), `dgv`(그리드), `num`(숫자), `chk`(체크), `dtp`(날짜), `grp`(그룹박스)
-- 모든 SQL은 `SqlCommand.Parameters`로 바인딩 (문자열 결합 금지)
-- `SqlConnection`/`SqlCommand`/`SqlDataReader`는 `using`으로 해제
-- 재고·LOT·실적처럼 두 테이블 이상이 함께 바뀌는 처리는 `SqlTransaction` 적용
-- DTO의 `null` 허용 컬럼은 `string?` / `int?`로 표현
-- 코드 주석의 예시 표기는 `ex) ...` 형식
-
----
+- 네임스페이스: `MonamiMes.WinForms.{Models|Repositories|Services|UI}`
+- 컨트롤 접두사: `btn`, `txt`, `cmb`, `dgv`, `num`, `chk`, `dtp`, `grp`
+- SQL 값은 `SqlCommand.Parameters`로 바인딩
+- DB 객체는 `using`으로 해제
+- 코드 주석의 예시 표기는 `ex) ...`
 
 ## 알려진 제한 사항
 
-1차 핵심 공정 흐름(MVP) 구현 범위로 우선 단순화하여 적용된 사항입니다.
-
-- 마스터 화면은 **등록과 조회만** 지원합니다. 수정/비활성화(`UseYn = 'N'`) 화면은 아직 없습니다. 작업지시 상태 변경만 예외입니다.
-- 로그인 화면이 없습니다. `UserMaster`는 SHA256 해시 저장까지만 구현했고, 솔트가 없어 운영용 수준은 아닙니다.
-- DB 호출이 모두 동기 방식이라 응답이 느리면 화면이 멈출 수 있습니다.
-- 연결 문자열이 코드에 하드코딩되어 있습니다.
-- 콤보박스 데이터는 폼이 열릴 때 한 번만 조회됩니다. 마스터를 새로 등록했다면 해당 화면을 닫았다 다시 열어야 반영됩니다.
-- 인덱스(Non-Clustered)와 감사 컬럼(`CreatedBy` 등)이 없습니다.
-- Repository 간 콤보박스용 조회 메서드가 일부 중복되어 있습니다.
-- PDA 연동 화면은 하드웨어 연동이 아니라 기존 Service를 재사용하는 시뮬레이션입니다.
+- `MaterialInput`에 LOT 연결이 없어 원자재 LOT → 생산 LOT 추적이 이어지지 않습니다.
+- 수정 기능이 있는 마스터는 품목정보(와 전체 교체 방식의 공정순서)입니다.
+- 수량 컬럼은 `INT`입니다 (BOM 소요량은 소수 가능).
+- 로그인·권한이 없고, 비밀번호 해시는 솔트가 없습니다.
+- DB 호출은 동기 방식이며 연결 문자열이 코드에 있습니다.
+- 콤보박스 데이터는 주로 폼을 열 때 조회합니다. 마스터를 새로 등록했다면 화면을 다시 여세요.
+- PDA 화면은 시뮬레이션입니다.
 
 ## 개선 로드맵
 
-1. 마스터 수정/비활성화 기능
-2. 설비 콤보박스의 공정별 필터링 검증, 중복 조회 메서드 정리
-3. 트랜잭션 `Rollback` 2차 예외 방어
-4. 연결 문자열 외부 설정 분리, `async/await` 전환
-5. 명시적 `SqlDbType` 바인딩, 인덱스·`CHECK` 제약 보강
-6. 로그인 화면과 권한 처리, LOT 정/역방향 추적
+1. 원자재 투입에 LOT 연결, LOT 정/역방향 추적
+2. 나머지 마스터 수정·비활성화
+3. 로그인과 권한
+4. 연결 문자열 외부화, `async/await`, 인덱스 보강
