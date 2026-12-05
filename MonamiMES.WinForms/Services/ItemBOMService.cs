@@ -36,18 +36,28 @@ namespace MonamiMes.WinForms.Services
         }
 
         /// <summary>
-        /// 구성품목 콤보박스용 품목 목록을 조회합니다.
+        /// 구성품목 콤보박스용 목록(원자재/반제품만)을 조회합니다.
         /// </summary>
         public List<ItemMasterDto> GetItemListForCombo()
         {
-            return _itemBOMRepository.GetActiveItemList();
+            return _itemBOMRepository.GetActiveItemList()
+                .Where(item => IsComponentType(item.ItemType))
+                .ToList();
+        }
+
+        /// <summary>
+        /// 구성품목(부품)으로 쓸 수 있는 품목구분인지 확인합니다.
+        /// </summary>
+        private static bool IsComponentType(string itemType)
+        {
+            return itemType == ItemTypeCode.Raw || itemType == ItemTypeCode.Semi;
         }
 
         /// <summary>
         /// 새로운 BOM 항목을 등록합니다. 등록 전 필수값 검증, 상위품목 구분 검증,
         /// 자기참조 방지 검증, 소요량 검증, 중복 검증을 수행합니다.
         /// </summary>
-        /// <exception cref="ArgumentException">품목이 선택되지 않았거나, 상위품목이 완제품이 아니거나, 상위/구성 품목이 동일하거나, 소요량이 0 이하이거나, 이미 등록된 조합인 경우</exception>
+        /// <exception cref="ArgumentException">품목이 선택되지 않았거나, 상위품목이 완제품이 아니거나, 구성품목이 원자재/반제품이 아니거나, 상위/구성 품목이 동일하거나, 소요량이 0 이하이거나, 이미 등록된 조합인 경우</exception>
         public void RegisterItemBOM(ItemBOMDto bom)
         {
             // 1. 상위품목/구성품목 선택 여부 검증
@@ -73,13 +83,19 @@ namespace MonamiMes.WinForms.Services
                 throw new ArgumentException("상위품목과 구성품목은 동일할 수 없습니다.");
             }
 
-            // 4. 소요량 검증
+            // 4. 구성품목이 사용 중인 원자재/반제품인지 검증
+            if (!GetItemListForCombo().Any(item => item.ItemId == bom.ChildItemId))
+            {
+                throw new ArgumentException("구성품목은 원자재 또는 반제품만 선택할 수 있습니다.");
+            }
+
+            // 5. 소요량 검증
             if (bom.RequiredQty <= 0)
             {
                 throw new ArgumentException("소요량은 0보다 커야 합니다.");
             }
 
-            // 5. 중복 등록 검증
+            // 6. 중복 등록 검증
             if (_itemBOMRepository.ExistsByParentAndChild(bom.ParentItemId, bom.ChildItemId))
             {
                 throw new ArgumentException("이미 등록된 상위품목-구성품목 조합입니다.");
