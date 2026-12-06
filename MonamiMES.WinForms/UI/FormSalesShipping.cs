@@ -109,11 +109,6 @@ namespace MonamiMes.WinForms.UI
             }
         }
 
-        private void btnClearInput_Click(object sender, EventArgs e)
-        {
-            ClearInputFields();
-        }
-
         private void ClearInputFields()
         {
             if (cmbSo.Items.Count > 0)

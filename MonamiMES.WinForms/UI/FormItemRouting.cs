@@ -14,6 +14,11 @@ namespace MonamiMes.WinForms.UI
         // 화면에서 편집 중인 공정 목록 (저장 버튼을 눌러야 DB에 반영)
         private List<ItemRoutingDto> _steps = new List<ItemRoutingDto>();
 
+        // 저장하지 않은 변경(추가/삭제/순서 변경) 여부와, 현재 화면에 로드된 품목 ID
+        private bool _isDirty;
+        private int _currentItemId;
+        private bool _isRevertingItem;
+
         public FormItemRouting()
         {
             InitializeComponent();
@@ -43,6 +48,30 @@ namespace MonamiMes.WinForms.UI
 
         private void cmbItem_SelectedIndexChanged(object? sender, EventArgs e)
         {
+            if (_isRevertingItem)
+            {
+                return;
+            }
+
+            // 저장하지 않은 변경이 있으면 품목 변경 전에 확인
+            if (_isDirty &&
+                MessageBox.Show(
+                    "저장하지 않은 공정순서 변경 내용이 있습니다.\n품목을 변경하면 변경 내용이 사라집니다. 계속할까요?",
+                    "확인", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            {
+                _isRevertingItem = true;
+                try
+                {
+                    cmbItem.SelectedValue = _currentItemId;
+                }
+                finally
+                {
+                    _isRevertingItem = false;
+                }
+
+                return;
+            }
+
             LoadRouting();
         }
 
@@ -54,6 +83,9 @@ namespace MonamiMes.WinForms.UI
                     ? _itemRoutingService.GetRoutingList(itemId)
                     : new List<ItemRoutingDto>();
                 BindGrid(0);
+
+                _currentItemId = cmbItem.SelectedValue is int currentId ? currentId : 0;
+                _isDirty = false;
             }
             catch (Exception ex)
             {
@@ -116,6 +148,7 @@ namespace MonamiMes.WinForms.UI
                 ProcessName = process.ProcessName,
                 ProcessType = process.ProcessType
             });
+            _isDirty = true;
             BindGrid(_steps.Count - 1);
         }
 
@@ -125,6 +158,7 @@ namespace MonamiMes.WinForms.UI
             if (index < 0 || index >= _steps.Count) return;
 
             _steps.RemoveAt(index);
+            _isDirty = true;
             BindGrid(Math.Min(index, _steps.Count - 1));
         }
 
@@ -139,6 +173,7 @@ namespace MonamiMes.WinForms.UI
             if (index < 0 || index >= _steps.Count || target < 0 || target >= _steps.Count) return;
 
             (_steps[index], _steps[target]) = (_steps[target], _steps[index]);
+            _isDirty = true;
             BindGrid(target);
         }
 

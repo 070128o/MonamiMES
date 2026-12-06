@@ -39,7 +39,6 @@
             numOrderQty = new NumericUpDown();
             dtpDueDate = new DateTimePicker();
             btnSaveSo = new Button();
-            btnClearInput = new Button();
             dgvSoList = new DataGridView();
             grpSoInput.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numOrderQty).BeginInit();
@@ -48,7 +47,6 @@
             // 
             // grpSoInput
             // 
-            grpSoInput.Controls.Add(btnClearInput);
             grpSoInput.Controls.Add(btnSaveSo);
             grpSoInput.Controls.Add(dtpDueDate);
             grpSoInput.Controls.Add(numOrderQty);
@@ -145,23 +143,13 @@
             // 
             // btnSaveSo
             // 
-            btnSaveSo.Location = new Point(762, 39);
+            btnSaveSo.Location = new Point(762, 44);
             btnSaveSo.Name = "btnSaveSo";
             btnSaveSo.Size = new Size(75, 23);
             btnSaveSo.TabIndex = 7;
             btnSaveSo.Text = "등록";
             btnSaveSo.UseVisualStyleBackColor = true;
             btnSaveSo.Click += btnSaveSo_Click;
-            // 
-            // btnClearInput
-            // 
-            btnClearInput.Location = new Point(762, 68);
-            btnClearInput.Name = "btnClearInput";
-            btnClearInput.Size = new Size(75, 23);
-            btnClearInput.TabIndex = 8;
-            btnClearInput.Text = "초기화";
-            btnClearInput.UseVisualStyleBackColor = true;
-            btnClearInput.Click += btnClearInput_Click;
             // 
             // dgvSoList
             // 
@@ -210,7 +198,6 @@
         private NumericUpDown numOrderQty;
         private ComboBox cmbItem;
         private Microsoft.Data.SqlClient.SqlCommand sqlCommand1;
-        private Button btnClearInput;
         private Button btnSaveSo;
         private DataGridView dgvSoList;
     }

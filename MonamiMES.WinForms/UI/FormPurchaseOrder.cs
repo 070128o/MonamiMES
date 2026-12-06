@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -101,11 +101,6 @@ namespace MonamiMes.WinForms.UI
                     "구매발주 등록 중 오류가 발생했습니다.\n" + ex.Message,
                     "등록 오류", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-        }
-
-        private void btnClearInput_Click(object sender, EventArgs e)
-        {
-            ClearInputFields();
         }
 
         private void ClearInputFields()

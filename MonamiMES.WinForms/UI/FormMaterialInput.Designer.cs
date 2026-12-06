@@ -1,4 +1,4 @@
-﻿namespace MonamiMes.WinForms.UI
+namespace MonamiMes.WinForms.UI
 {
     partial class FormMaterialInput
     {
@@ -36,7 +36,6 @@
             cmbItem = new ComboBox();
             numInputQty = new NumericUpDown();
             btnSaveInput = new Button();
-            btnClearInput = new Button();
             dgvInputList = new DataGridView();
             grpInputScan.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numInputQty).BeginInit();
@@ -45,7 +44,6 @@
             // 
             // grpInputScan
             // 
-            grpInputScan.Controls.Add(btnClearInput);
             grpInputScan.Controls.Add(btnSaveInput);
             grpInputScan.Controls.Add(numInputQty);
             grpInputScan.Controls.Add(cmbItem);
@@ -120,23 +118,13 @@
             // 
             // btnSaveInput
             // 
-            btnSaveInput.Location = new Point(768, 38);
+            btnSaveInput.Location = new Point(768, 44);
             btnSaveInput.Name = "btnSaveInput";
             btnSaveInput.Size = new Size(75, 23);
             btnSaveInput.TabIndex = 6;
             btnSaveInput.Text = "투입등록";
             btnSaveInput.UseVisualStyleBackColor = true;
             btnSaveInput.Click += btnSaveInput_Click;
-            // 
-            // btnClearInput
-            // 
-            btnClearInput.Location = new Point(768, 67);
-            btnClearInput.Name = "btnClearInput";
-            btnClearInput.Size = new Size(75, 23);
-            btnClearInput.TabIndex = 7;
-            btnClearInput.Text = "초기화";
-            btnClearInput.UseVisualStyleBackColor = true;
-            btnClearInput.Click += btnClearInput_Click;
             // 
             // dgvInputList
             // 
@@ -183,7 +171,6 @@
         private Label label1;
         private NumericUpDown numInputQty;
         private Button btnSaveInput;
-        private Button btnClearInput;
         private DataGridView dgvInputList;
     }
 }

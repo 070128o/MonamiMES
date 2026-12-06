@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Microsoft.Data.SqlClient;
 using MonamiMes.WinForms.Models;
@@ -110,6 +110,99 @@ namespace MonamiMes.WinForms.Repositories
                 catch (SqlException ex)
                 {
                     throw new Exception("불량유형 코드 중복 확인 중 오류가 발생했습니다.", ex);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 기존 불량유형의 수정 가능 항목을 UPDATE 합니다. 식별 코드는 변경하지 않습니다.
+        /// </summary>
+        /// <exception cref="ArgumentException">수정 대상이 존재하지 않는 경우</exception>
+        public void Update(DefectTypeMasterDto defectType)
+        {
+            const string query = @"
+                UPDATE dbo.DefectTypeMaster
+                SET DefectName = @DefectName,
+                    ProcessType = @ProcessType,
+                    UseYn = @UseYn
+                WHERE DefectTypeId = @DefectTypeId;";
+
+            using (var connection = new SqlConnection(DbConfig.ConnectionString))
+            using (var command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@DefectTypeId", defectType.DefectTypeId);
+                command.Parameters.AddWithValue("@DefectName", defectType.DefectName);
+                command.Parameters.AddWithValue("@ProcessType", defectType.ProcessType);
+                command.Parameters.AddWithValue("@UseYn", defectType.UseYn);
+
+                try
+                {
+                    connection.Open();
+
+                    if (command.ExecuteNonQuery() == 0)
+                    {
+                        throw new ArgumentException("수정할 불량유형 정보를 찾을 수 없습니다. 목록을 다시 조회해주세요.");
+                    }
+                }
+                catch (SqlException ex)
+                {
+                    throw new Exception("불량유형 수정 중 오류가 발생했습니다.", ex);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 수정 전 불량유형의 현재 공정구분을 조회합니다. 불량유형이 없으면 null입니다.
+        /// </summary>
+        public string? GetProcessType(int defectTypeId)
+        {
+            const string query = @"
+                SELECT ProcessType
+                FROM dbo.DefectTypeMaster
+                WHERE DefectTypeId = @DefectTypeId;";
+
+            using (var connection = new SqlConnection(DbConfig.ConnectionString))
+            using (var command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@DefectTypeId", defectTypeId);
+
+                try
+                {
+                    connection.Open();
+                    return command.ExecuteScalar() as string;
+                }
+                catch (SqlException ex)
+                {
+                    throw new Exception("불량유형 공정구분 조회 중 오류가 발생했습니다.", ex);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 사출/조립 실적과 불량등록에서 이 불량유형을 참조하는지 확인합니다.
+        /// </summary>
+        public bool IsDefectTypeReferenced(int defectTypeId)
+        {
+            const string query = @"
+                SELECT CASE WHEN
+                       EXISTS (SELECT 1 FROM dbo.InjectionResult WHERE DefectTypeId = @DefectTypeId) OR
+                       EXISTS (SELECT 1 FROM dbo.AssemblyResult WHERE DefectTypeId = @DefectTypeId) OR
+                       EXISTS (SELECT 1 FROM dbo.DefectRecord WHERE DefectTypeId = @DefectTypeId)
+                THEN 1 ELSE 0 END;";
+
+            using (var connection = new SqlConnection(DbConfig.ConnectionString))
+            using (var command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@DefectTypeId", defectTypeId);
+
+                try
+                {
+                    connection.Open();
+                    return (int)command.ExecuteScalar() == 1;
+                }
+                catch (SqlException ex)
+                {
+                    throw new Exception("불량유형 사용 여부 확인 중 오류가 발생했습니다.", ex);
                 }
             }
         }

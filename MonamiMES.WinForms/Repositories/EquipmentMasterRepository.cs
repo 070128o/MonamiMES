@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Microsoft.Data.SqlClient;
 using MonamiMes.WinForms.Models;
@@ -161,6 +161,98 @@ namespace MonamiMes.WinForms.Repositories
             }
 
             return resultList;
+        }
+
+        /// <summary>
+        /// 기존 설비의 수정 가능 항목을 UPDATE 합니다. 식별 코드는 변경하지 않습니다.
+        /// </summary>
+        /// <exception cref="ArgumentException">수정 대상이 존재하지 않는 경우</exception>
+        public void Update(EquipmentMasterDto equipment)
+        {
+            const string query = @"
+                UPDATE dbo.EquipmentMaster
+                SET EquipmentName = @EquipmentName,
+                    ProcessId = @ProcessId,
+                    UseYn = @UseYn
+                WHERE EquipmentId = @EquipmentId;";
+
+            using (var connection = new SqlConnection(DbConfig.ConnectionString))
+            using (var command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@EquipmentId", equipment.EquipmentId);
+                command.Parameters.AddWithValue("@EquipmentName", equipment.EquipmentName);
+                command.Parameters.AddWithValue("@ProcessId", equipment.ProcessId);
+                command.Parameters.AddWithValue("@UseYn", equipment.UseYn);
+
+                try
+                {
+                    connection.Open();
+
+                    if (command.ExecuteNonQuery() == 0)
+                    {
+                        throw new ArgumentException("수정할 설비 정보를 찾을 수 없습니다. 목록을 다시 조회해주세요.");
+                    }
+                }
+                catch (SqlException ex)
+                {
+                    throw new Exception("설비 수정 중 오류가 발생했습니다.", ex);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 수정 전 설비의 현재 소속공정 ID를 조회합니다. 설비가 없으면 null입니다.
+        /// </summary>
+        public int? GetProcessId(int equipmentId)
+        {
+            const string query = @"
+                SELECT ProcessId
+                FROM dbo.EquipmentMaster
+                WHERE EquipmentId = @EquipmentId;";
+
+            using (var connection = new SqlConnection(DbConfig.ConnectionString))
+            using (var command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@EquipmentId", equipmentId);
+
+                try
+                {
+                    connection.Open();
+                    return command.ExecuteScalar() as int?;
+                }
+                catch (SqlException ex)
+                {
+                    throw new Exception("설비 소속공정 조회 중 오류가 발생했습니다.", ex);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 사출/조립 실적에서 이 설비를 사용한 이력이 있는지 확인합니다.
+        /// </summary>
+        public bool HasResultHistory(int equipmentId)
+        {
+            const string query = @"
+                SELECT CASE WHEN
+                       EXISTS (SELECT 1 FROM dbo.InjectionResult WHERE EquipmentId = @EquipmentId) OR
+                       EXISTS (SELECT 1 FROM dbo.AssemblyResult WHERE EquipmentId = @EquipmentId)
+                THEN 1 ELSE 0 END;";
+
+            using (var connection = new SqlConnection(DbConfig.ConnectionString))
+            using (var command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@EquipmentId", equipmentId);
+
+                try
+                {
+                    connection.Open();
+                    return (int)command.ExecuteScalar() == 1;
+                }
+                catch (SqlException ex)
+                {
+                    throw new Exception("설비 실적 이력 확인 중 오류가 발생했습니다.", ex);
+                }
+            }
         }
     }
 }

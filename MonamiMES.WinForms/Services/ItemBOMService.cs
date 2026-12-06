@@ -103,5 +103,24 @@ namespace MonamiMes.WinForms.Services
 
             _itemBOMRepository.Insert(bom);
         }
+
+        /// <summary>
+        /// 기존 BOM의 소요량/사용여부를 수정합니다. 상위품목과 구성품목은 변경할 수 없습니다.
+        /// </summary>
+        /// <exception cref="ArgumentException">수정 대상이 선택되지 않았거나, 소요량이 올바르지 않은 경우</exception>
+        public void UpdateItemBOM(ItemBOMDto bom)
+        {
+            if (bom.BomId <= 0)
+            {
+                throw new ArgumentException("수정할 BOM을 목록에서 선택해주세요.");
+            }
+
+            if (bom.RequiredQty <= 0)
+            {
+                throw new ArgumentException("소요량은 0보다 커야 합니다.");
+            }
+
+            _itemBOMRepository.Update(bom);
+        }
     }
 }

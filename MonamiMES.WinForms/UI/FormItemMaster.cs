@@ -12,6 +12,9 @@ namespace MonamiMes.WinForms.UI
         // 수정 중인 품목 ID. 0이면 신규 등록 모드
         private int _editingItemId;
 
+        // 목록 로드 중 자동 선택으로 수정 모드가 켜지는 것을 막는 플래그
+        private bool _isBindingGrid;
+
         public FormItemMaster()
         {
             InitializeComponent();
@@ -19,7 +22,7 @@ namespace MonamiMes.WinForms.UI
 
             // 디자이너에서 연결되지 않은 이벤트는 생성자에서 직접 연결합니다.
             this.Load += FormItemMaster_Load;
-            dgvItemList.CellClick += dgvItemList_CellClick;
+            dgvItemList.SelectionChanged += dgvItemList_SelectionChanged;
         }
 
         /// <summary>
@@ -46,6 +49,19 @@ namespace MonamiMes.WinForms.UI
         /// </summary>
         private void LoadItemGrid()
         {
+            _isBindingGrid = true;
+            try
+            {
+                LoadItemGridCore();
+            }
+            finally
+            {
+                _isBindingGrid = false;
+            }
+        }
+
+        private void LoadItemGridCore()
+        {
             try
             {
                 var list = _itemMasterService.GetItemMasterList();
@@ -70,12 +86,17 @@ namespace MonamiMes.WinForms.UI
         }
 
         /// <summary>
-        /// 그리드 행을 선택하면 입력 컨트롤에 값을 채우고 수정 모드로 전환합니다.
+        /// 그리드 행을 선택(클릭/방향키)하면 입력 컨트롤에 값을 채우고 수정 모드로 전환합니다.
+        /// 목록 로드 직후의 자동 선택은 무시합니다.
         /// </summary>
-        private void dgvItemList_CellClick(object? sender, DataGridViewCellEventArgs e)
+        private void dgvItemList_SelectionChanged(object? sender, EventArgs e)
         {
-            // 헤더 클릭은 무시
-            if (e.RowIndex < 0 || dgvItemList.Rows[e.RowIndex].DataBoundItem is not ItemMasterDto item)
+            if (_isBindingGrid || dgvItemList.SelectedRows.Count == 0)
+            {
+                return;
+            }
+
+            if (dgvItemList.SelectedRows[0].DataBoundItem is not ItemMasterDto item)
             {
                 return;
             }

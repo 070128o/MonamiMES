@@ -1,4 +1,4 @@
-﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using MonamiMes.WinForms.Models;
 using System;
 using System.Collections.Generic;
@@ -113,6 +113,43 @@ namespace MonamiMes.WinForms.Repositories
                 catch (SqlException ex)
                 {
                     throw new Exception("공통코드 중복 확인 중 오류가 발생했습니다.", ex);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 기존 공통코드의 수정 가능 항목을 UPDATE 합니다. 식별 코드는 변경하지 않습니다.
+        /// </summary>
+        /// <exception cref="ArgumentException">수정 대상이 존재하지 않는 경우</exception>
+        public void Update(CommonCodeDto commonCode)
+        {
+            const string query = @"
+                UPDATE dbo.CommonCode
+                SET CodeName = @CodeName,
+                    SortOrder = @SortOrder,
+                    UseYn = @UseYn
+                WHERE CommonCodeId = @CommonCodeId;";
+
+            using (var connection = new SqlConnection(DbConfig.ConnectionString))
+            using (var command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@CommonCodeId", commonCode.CommonCodeId);
+                command.Parameters.AddWithValue("@CodeName", commonCode.CodeName);
+                command.Parameters.AddWithValue("@SortOrder", commonCode.SortOrder);
+                command.Parameters.AddWithValue("@UseYn", commonCode.UseYn);
+
+                try
+                {
+                    connection.Open();
+
+                    if (command.ExecuteNonQuery() == 0)
+                    {
+                        throw new ArgumentException("수정할 공통코드 정보를 찾을 수 없습니다. 목록을 다시 조회해주세요.");
+                    }
+                }
+                catch (SqlException ex)
+                {
+                    throw new Exception("공통코드 수정 중 오류가 발생했습니다.", ex);
                 }
             }
         }

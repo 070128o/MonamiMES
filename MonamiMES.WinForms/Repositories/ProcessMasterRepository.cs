@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Microsoft.Data.SqlClient;
 using MonamiMes.WinForms.Models;
@@ -110,6 +110,99 @@ namespace MonamiMes.WinForms.Repositories
                 catch (SqlException ex)
                 {
                     throw new Exception("공정코드 중복 확인 중 오류가 발생했습니다.", ex);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 기존 공정의 수정 가능 항목을 UPDATE 합니다. 식별 코드는 변경하지 않습니다.
+        /// </summary>
+        /// <exception cref="ArgumentException">수정 대상이 존재하지 않는 경우</exception>
+        public void Update(ProcessMasterDto process)
+        {
+            const string query = @"
+                UPDATE dbo.ProcessMaster
+                SET ProcessName = @ProcessName,
+                    ProcessType = @ProcessType,
+                    UseYn = @UseYn
+                WHERE ProcessId = @ProcessId;";
+
+            using (var connection = new SqlConnection(DbConfig.ConnectionString))
+            using (var command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@ProcessId", process.ProcessId);
+                command.Parameters.AddWithValue("@ProcessName", process.ProcessName);
+                command.Parameters.AddWithValue("@ProcessType", process.ProcessType);
+                command.Parameters.AddWithValue("@UseYn", process.UseYn);
+
+                try
+                {
+                    connection.Open();
+
+                    if (command.ExecuteNonQuery() == 0)
+                    {
+                        throw new ArgumentException("수정할 공정 정보를 찾을 수 없습니다. 목록을 다시 조회해주세요.");
+                    }
+                }
+                catch (SqlException ex)
+                {
+                    throw new Exception("공정 수정 중 오류가 발생했습니다.", ex);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 수정 전 공정의 현재 공정구분을 조회합니다. 공정이 없으면 null입니다.
+        /// </summary>
+        public string? GetProcessType(int processId)
+        {
+            const string query = @"
+                SELECT ProcessType
+                FROM dbo.ProcessMaster
+                WHERE ProcessId = @ProcessId;";
+
+            using (var connection = new SqlConnection(DbConfig.ConnectionString))
+            using (var command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@ProcessId", processId);
+
+                try
+                {
+                    connection.Open();
+                    return command.ExecuteScalar() as string;
+                }
+                catch (SqlException ex)
+                {
+                    throw new Exception("공정구분 조회 중 오류가 발생했습니다.", ex);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 설비, 공정순서(라우팅), 작업지시에서 이 공정을 참조하는지 확인합니다.
+        /// </summary>
+        public bool IsProcessReferenced(int processId)
+        {
+            const string query = @"
+                SELECT CASE WHEN
+                       EXISTS (SELECT 1 FROM dbo.EquipmentMaster WHERE ProcessId = @ProcessId) OR
+                       EXISTS (SELECT 1 FROM dbo.ItemRouting WHERE ProcessId = @ProcessId) OR
+                       EXISTS (SELECT 1 FROM dbo.WorkOrderMaster WHERE ProcessId = @ProcessId)
+                THEN 1 ELSE 0 END;";
+
+            using (var connection = new SqlConnection(DbConfig.ConnectionString))
+            using (var command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@ProcessId", processId);
+
+                try
+                {
+                    connection.Open();
+                    return (int)command.ExecuteScalar() == 1;
+                }
+                catch (SqlException ex)
+                {
+                    throw new Exception("공정 사용 여부 확인 중 오류가 발생했습니다.", ex);
                 }
             }
         }

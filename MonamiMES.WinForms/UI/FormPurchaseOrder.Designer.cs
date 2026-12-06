@@ -1,4 +1,4 @@
-﻿namespace MonamiMes.WinForms.UI
+namespace MonamiMes.WinForms.UI
 {
     partial class FormPurchaseOrder
     {
@@ -38,7 +38,6 @@
             numOrderQty = new NumericUpDown();
             dtpExpectedDate = new DateTimePicker();
             btnSavePo = new Button();
-            btnClearInput = new Button();
             dgvPoList = new DataGridView();
             grpPoInput.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numOrderQty).BeginInit();
@@ -47,7 +46,6 @@
             // 
             // grpPoInput
             // 
-            grpPoInput.Controls.Add(btnClearInput);
             grpPoInput.Controls.Add(btnSavePo);
             grpPoInput.Controls.Add(dtpExpectedDate);
             grpPoInput.Controls.Add(numOrderQty);
@@ -138,23 +136,13 @@
             // 
             // btnSavePo
             // 
-            btnSavePo.Location = new Point(773, 42);
+            btnSavePo.Location = new Point(773, 44);
             btnSavePo.Name = "btnSavePo";
             btnSavePo.Size = new Size(75, 23);
             btnSavePo.TabIndex = 8;
             btnSavePo.Text = "등록";
             btnSavePo.UseVisualStyleBackColor = true;
             btnSavePo.Click += btnSavePo_Click;
-            // 
-            // btnClearInput
-            // 
-            btnClearInput.Location = new Point(773, 71);
-            btnClearInput.Name = "btnClearInput";
-            btnClearInput.Size = new Size(75, 23);
-            btnClearInput.TabIndex = 9;
-            btnClearInput.Text = "초기화";
-            btnClearInput.UseVisualStyleBackColor = true;
-            btnClearInput.Click += btnClearInput_Click;
             // 
             // dgvPoList
             // 
@@ -202,7 +190,6 @@
         private ComboBox cmbItem;
         private TextBox txtPoNo;
         private Label label4;
-        private Button btnClearInput;
         private Button btnSavePo;
         private DataGridView dgvPoList;
     }

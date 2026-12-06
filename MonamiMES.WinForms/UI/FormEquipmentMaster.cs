@@ -13,10 +13,14 @@ namespace MonamiMes.WinForms.UI
     public partial class FormEquipmentMaster : Form
     {
         private readonly EquipmentMasterService _equipmentMasterService;
+        private int _editingEquipmentId;      // 0이면 신규 등록 모드, 0보다 크면 수정 모드
+        private int _editingProcessId;   // 수정 대상 설비의 현재 소속공정 (콤보에 없는 비활성 공정일 때 유지용)
+        private bool _isBindingGrid;  // 목록 로드 중 자동 선택으로 수정 모드가 켜지는 것을 막는 플래그
 
         public FormEquipmentMaster()
         {
             InitializeComponent();
+            dgvEquipmentList.SelectionChanged += dgvEquipmentList_SelectionChanged;
             _equipmentMasterService = new EquipmentMasterService();
         }
 
@@ -59,6 +63,20 @@ namespace MonamiMes.WinForms.UI
         /// </summary>
         private void LoadEquipmentGrid()
         {
+            _isBindingGrid = true;
+            try
+            {
+                LoadEquipmentGridCore();
+                dgvEquipmentList.ClearSelection();
+            }
+            finally
+            {
+                _isBindingGrid = false;
+            }
+        }
+
+        private void LoadEquipmentGridCore()
+        {
             try
             {
                 var list = _equipmentMasterService.GetEquipmentMasterList();
@@ -86,21 +104,40 @@ namespace MonamiMes.WinForms.UI
         /// </summary>
         private void btnSaveEquipment_Click(object sender, EventArgs e)
         {
+            bool isEdit = _editingEquipmentId > 0;
+
             var newEquipment = new EquipmentMasterDto
             {
+                EquipmentId = _editingEquipmentId,
                 EquipmentCode = txtEquipmentCode.Text.Trim(),
                 EquipmentName = txtEquipmentName.Text.Trim(),
-                ProcessId = cmbProcess.SelectedValue is int selectedId ? selectedId : 0,
+                ProcessId = cmbProcess.SelectedValue is int selectedId ? selectedId : _editingProcessId,
                 UseYn = chkUseYn.Checked ? "Y" : "N"
             };
 
+            // 사용 안 함으로 바꾸면 목록에서 사라지므로 한 번 더 확인
+            if (isEdit && newEquipment.UseYn == "N" &&
+                MessageBox.Show(
+                    "사용 안 함으로 저장하면 목록에서 사라지며 이 화면에서 되돌릴 수 없습니다.\n계속할까요?",
+                    "확인", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            {
+                return;
+            }
+
             try
             {
-                _equipmentMasterService.RegisterEquipmentMaster(newEquipment);
+                if (isEdit)
+                {
+                    _equipmentMasterService.UpdateEquipmentMaster(newEquipment);
+                }
+                else
+                {
+                    _equipmentMasterService.RegisterEquipmentMaster(newEquipment);
+                }
 
                 MessageBox.Show(
-                    "설비가 정상적으로 등록되었습니다.",
-                    "등록 완료",
+                    isEdit ? "설비가 정상적으로 수정되었습니다." : "설비가 정상적으로 등록되었습니다.",
+                    "저장 완료",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
 
@@ -118,11 +155,37 @@ namespace MonamiMes.WinForms.UI
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "설비 등록 중 오류가 발생했습니다.\n" + ex.Message,
-                    "등록 오류",
+                    (isEdit ? "설비 수정" : "설비 등록") + " 중 오류가 발생했습니다.\n" + ex.Message,
+                    "저장 오류",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
+        }
+
+        /// <summary>
+        /// 목록에서 행을 선택(클릭/방향키)하면 입력란에 값을 채우고 수정 모드로 전환합니다.
+        /// 목록 로드 직후의 자동 선택은 무시합니다.
+        /// </summary>
+        private void dgvEquipmentList_SelectionChanged(object? sender, EventArgs e)
+        {
+            if (_isBindingGrid || dgvEquipmentList.SelectedRows.Count == 0)
+            {
+                return;
+            }
+
+            if (dgvEquipmentList.SelectedRows[0].DataBoundItem is not EquipmentMasterDto row)
+            {
+                return;
+            }
+
+            _editingEquipmentId = row.EquipmentId;
+            _editingProcessId = row.ProcessId;
+            txtEquipmentCode.Text = row.EquipmentCode;
+            txtEquipmentCode.ReadOnly = true;   // 설비코드는 수정 불가
+            txtEquipmentName.Text = row.EquipmentName;
+            cmbProcess.SelectedValue = row.ProcessId;
+            chkUseYn.Checked = row.UseYn == "Y";
+            btnSaveEquipment.Text = "수정 저장";
         }
 
         /// <summary>
@@ -131,6 +194,7 @@ namespace MonamiMes.WinForms.UI
         private void btnClearInput_Click(object sender, EventArgs e)
         {
             ClearInputFields();
+            dgvEquipmentList.ClearSelection();
         }
 
         /// <summary>
@@ -138,6 +202,11 @@ namespace MonamiMes.WinForms.UI
         /// </summary>
         private void ClearInputFields()
         {
+            _editingEquipmentId = 0;
+            txtEquipmentCode.ReadOnly = false;
+            _editingProcessId = 0;
+            btnSaveEquipment.Text = "저장";
+
             txtEquipmentCode.Clear();
             txtEquipmentName.Clear();
 

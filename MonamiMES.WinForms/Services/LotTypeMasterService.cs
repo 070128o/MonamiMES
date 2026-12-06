@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using MonamiMes.WinForms.Models;
 using MonamiMes.WinForms.Repositories;
@@ -42,6 +42,25 @@ namespace MonamiMes.WinForms.Services
             }
 
             _lotTypeMasterRepository.Insert(lotType);
+        }
+
+        /// <summary>
+        /// 기존 LOT유형의 LOT유형명/사용여부를 수정합니다. LOT유형 코드는 변경할 수 없습니다.
+        /// </summary>
+        /// <exception cref="ArgumentException">수정 대상이 선택되지 않았거나 필수값이 비어있는 경우</exception>
+        public void UpdateLotTypeMaster(LotTypeMasterDto lotType)
+        {
+            if (lotType.LotTypeId <= 0)
+            {
+                throw new ArgumentException("수정할 LOT유형을 목록에서 선택해주세요.");
+            }
+
+            if (string.IsNullOrWhiteSpace(lotType.LotTypeName))
+            {
+                throw new ArgumentException("LOT유형명은 필수 입력 항목입니다.");
+            }
+
+            _lotTypeMasterRepository.Update(lotType);
         }
     }
 }

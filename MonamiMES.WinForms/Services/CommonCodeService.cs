@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using MonamiMes.WinForms.Models;
 using MonamiMes.WinForms.Repositories;
@@ -60,6 +60,25 @@ namespace MonamiMes.WinForms.Services
 
             ///검증 통과 시 등록 실행
             _commonCodeRepository.Insert(commonCode);
+        }
+
+        /// <summary>
+        /// 기존 공통코드의 코드명/정렬순서/사용여부를 수정합니다. 그룹코드와 상세코드는 변경할 수 없습니다.
+        /// </summary>
+        /// <exception cref="ArgumentException">수정 대상이 선택되지 않았거나 필수값이 비어있는 경우</exception>
+        public void UpdateCommonCode(CommonCodeDto commonCode)
+        {
+            if (commonCode.CommonCodeId <= 0)
+            {
+                throw new ArgumentException("수정할 공통코드를 목록에서 선택해주세요.");
+            }
+
+            if (string.IsNullOrWhiteSpace(commonCode.CodeName))
+            {
+                throw new ArgumentException("코드명은 필수 입력 항목입니다.");
+            }
+
+            _commonCodeRepository.Update(commonCode);
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿namespace MonamiMes.WinForms.UI
+namespace MonamiMes.WinForms.UI
 {
     partial class FormLotRegTypeMaster
     {
@@ -29,7 +29,7 @@
         private void InitializeComponent()
         {
             grpLotRegTypeInput = new GroupBox();
-            btnCleartInput = new Button();
+            btnClearInput = new Button();
             btnSaveLotRegType = new Button();
             chkUseYn = new CheckBox();
             txtLotRegTypeName = new TextBox();
@@ -43,7 +43,7 @@
             // 
             // grpLotRegTypeInput
             // 
-            grpLotRegTypeInput.Controls.Add(btnCleartInput);
+            grpLotRegTypeInput.Controls.Add(btnClearInput);
             grpLotRegTypeInput.Controls.Add(btnSaveLotRegType);
             grpLotRegTypeInput.Controls.Add(chkUseYn);
             grpLotRegTypeInput.Controls.Add(txtLotRegTypeName);
@@ -59,14 +59,15 @@
             grpLotRegTypeInput.Text = "LOT등록유형 입력";
             grpLotRegTypeInput.Enter += grpLotRegTypeInput_Enter;
             // 
-            // btnCleartInput
+            // btnClearInput
             // 
-            btnCleartInput.Location = new Point(762, 66);
-            btnCleartInput.Name = "btnCleartInput";
-            btnCleartInput.Size = new Size(75, 23);
-            btnCleartInput.TabIndex = 6;
-            btnCleartInput.Text = "초기화";
-            btnCleartInput.UseVisualStyleBackColor = true;
+            btnClearInput.Location = new Point(762, 66);
+            btnClearInput.Name = "btnClearInput";
+            btnClearInput.Size = new Size(75, 23);
+            btnClearInput.TabIndex = 6;
+            btnClearInput.Text = "초기화";
+            btnClearInput.UseVisualStyleBackColor = true;
+            btnClearInput.Click += btnClearInput_Click;
             // 
             // btnSaveLotRegType
             // 
@@ -150,6 +151,7 @@
             Name = "FormLotRegTypeMaster";
             StartPosition = FormStartPosition.CenterParent;
             Text = "LOT등록유형 관리";
+            Load += FormLotRegTypeMaster_Load;
             grpLotRegTypeInput.ResumeLayout(false);
             grpLotRegTypeInput.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)dgvLotRegTypeList).EndInit();
@@ -163,7 +165,7 @@
         private Label label1;
         private TextBox txtLotRegTypeName;
         private TextBox txtLotRegTypeCode;
-        private Button btnCleartInput;
+        private Button btnClearInput;
         private Button btnSaveLotRegType;
         private CheckBox chkUseYn;
         private DataGridView dgvLotRegTypeList;

@@ -1,4 +1,4 @@
-﻿namespace MonamiMes.WinForms.UI
+namespace MonamiMes.WinForms.UI
 {
     partial class FormLotTypeMaster
     {
@@ -162,6 +162,7 @@
             Name = "FormLotTypeMaster";
             StartPosition = FormStartPosition.CenterParent;
             Text = "LOT유형 관리";
+            Load += FormLotTypeMaster_Load;
             grpLotTypeInput.ResumeLayout(false);
             grpLotTypeInput.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)dgvLotTypeList).EndInit();

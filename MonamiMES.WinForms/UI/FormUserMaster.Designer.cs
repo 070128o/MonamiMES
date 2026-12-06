@@ -1,4 +1,4 @@
-﻿namespace MonamiMes.WinForms.UI
+namespace MonamiMes.WinForms.UI
 {
     partial class FormUserMaster
     {
@@ -29,7 +29,6 @@
         private void InitializeComponent()
         {
             grpUserInput = new GroupBox();
-            btnClearInput = new Button();
             btnSaveUser = new Button();
             chkUseYn = new CheckBox();
             txtDepartment = new TextBox();
@@ -47,7 +46,6 @@
             // 
             // grpUserInput
             // 
-            grpUserInput.Controls.Add(btnClearInput);
             grpUserInput.Controls.Add(btnSaveUser);
             grpUserInput.Controls.Add(chkUseYn);
             grpUserInput.Controls.Add(txtDepartment);
@@ -66,19 +64,9 @@
             grpUserInput.TabStop = false;
             grpUserInput.Text = "사용자 입력";
             // 
-            // btnClearInput
-            // 
-            btnClearInput.Location = new Point(751, 67);
-            btnClearInput.Name = "btnClearInput";
-            btnClearInput.Size = new Size(75, 23);
-            btnClearInput.TabIndex = 9;
-            btnClearInput.Text = "초기화";
-            btnClearInput.UseVisualStyleBackColor = true;
-            btnClearInput.Click += btnClearInput_Click;
-            // 
             // btnSaveUser
             // 
-            btnSaveUser.Location = new Point(751, 38);
+            btnSaveUser.Location = new Point(751, 44);
             btnSaveUser.Name = "btnSaveUser";
             btnSaveUser.Size = new Size(75, 23);
             btnSaveUser.TabIndex = 8;
@@ -208,7 +196,6 @@
         private Label label1;
         private TextBox txtPassword;
         private Label label3;
-        private Button btnClearInput;
         private Button btnSaveUser;
         private CheckBox chkUseYn;
         private TextBox txtDepartment;

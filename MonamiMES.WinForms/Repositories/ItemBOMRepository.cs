@@ -220,5 +220,40 @@ namespace MonamiMes.WinForms.Repositories
 
             return resultList;
         }
+
+        /// <summary>
+        /// 기존 BOM의 수정 가능 항목을 UPDATE 합니다. 식별 코드는 변경하지 않습니다.
+        /// </summary>
+        /// <exception cref="ArgumentException">수정 대상이 존재하지 않는 경우</exception>
+        public void Update(ItemBOMDto bom)
+        {
+            const string query = @"
+                UPDATE dbo.ItemBOM
+                SET RequiredQty = @RequiredQty,
+                    UseYn = @UseYn
+                WHERE BomId = @BomId;";
+
+            using (var connection = new SqlConnection(DbConfig.ConnectionString))
+            using (var command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@BomId", bom.BomId);
+                command.Parameters.AddWithValue("@RequiredQty", bom.RequiredQty);
+                command.Parameters.AddWithValue("@UseYn", bom.UseYn);
+
+                try
+                {
+                    connection.Open();
+
+                    if (command.ExecuteNonQuery() == 0)
+                    {
+                        throw new ArgumentException("수정할 BOM 정보를 찾을 수 없습니다. 목록을 다시 조회해주세요.");
+                    }
+                }
+                catch (SqlException ex)
+                {
+                    throw new Exception("BOM 수정 중 오류가 발생했습니다.", ex);
+                }
+            }
+        }
     }
 }

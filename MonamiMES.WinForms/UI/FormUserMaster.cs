@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -98,14 +98,6 @@ namespace MonamiMes.WinForms.UI
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
-        }
-
-        /// <summary>
-        /// 입력란을 모두 비웁니다.
-        /// </summary>
-        private void btnClearInput_Click(object sender, EventArgs e)
-        {
-            ClearInputFields();
         }
 
         /// <summary>

@@ -18,6 +18,11 @@ namespace MonamiMes.WinForms.UI
         {
             InitializeComponent();
             _salesOrderMasterService = new SalesOrderMasterService();
+
+            // 수주번호 표시란은 방금 등록한 번호를 보여주는 용도이므로, 새 입력을 시작하면 비웁니다.
+            cmbItem.SelectedIndexChanged += (s, args) => txtSoNo.Clear();
+            numOrderQty.ValueChanged += (s, args) => txtSoNo.Clear();
+            dtpDueDate.ValueChanged += (s, args) => txtSoNo.Clear();
         }
 
         private void FormSalesOrder_Load(object sender, EventArgs e)
@@ -86,6 +91,9 @@ namespace MonamiMes.WinForms.UI
                     "등록 완료", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 ClearInputFields();
+
+                // 방금 등록한 수주번호를 표시합니다. (입력값을 바꾸면 다음 등록을 위해 다시 비워집니다)
+                txtSoNo.Text = created.SoNo;
                 LoadSoGrid();
             }
             catch (ArgumentException ex)
@@ -100,11 +108,6 @@ namespace MonamiMes.WinForms.UI
                     "영업수주 등록 중 오류가 발생했습니다.\n" + ex.Message,
                     "등록 오류", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-        }
-
-        private void btnClearInput_Click(object sender, EventArgs e)
-        {
-            ClearInputFields();
         }
 
          private void ClearInputFields()

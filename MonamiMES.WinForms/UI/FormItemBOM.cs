@@ -14,10 +14,13 @@ namespace MonamiMes.WinForms.UI
     public partial class FormItemBOM : Form
     {
         private readonly ItemBOMService _itemBOMService;
+        private int _editingBomId;      // 0이면 신규 등록 모드, 0보다 크면 수정 모드
+        private bool _isBindingGrid;    // 목록 로드 중 자동 선택으로 수정 모드가 켜지는 것을 막는 플래그
 
         public FormItemBOM()
         {
             InitializeComponent();
+            dgvBomList.SelectionChanged += dgvBomList_SelectionChanged;
             _itemBOMService = new ItemBOMService();
         }
 
@@ -63,6 +66,20 @@ namespace MonamiMes.WinForms.UI
         /// BOM 목록을 다시 조회하여 그리드를 새로고침합니다.
         /// </summary>
         private void LoadBomGrid()
+        {
+            _isBindingGrid = true;
+            try
+            {
+                LoadBomGridCore();
+                dgvBomList.ClearSelection();
+            }
+            finally
+            {
+                _isBindingGrid = false;
+            }
+        }
+
+        private void LoadBomGridCore()
         {
             try
             {
@@ -125,20 +142,40 @@ namespace MonamiMes.WinForms.UI
                 return;
             }
 
+            bool isEdit = _editingBomId > 0;
+
             var newBom = new ItemBOMDto
             {
+                BomId = _editingBomId,
                 ParentItemId = cmbParentItem.SelectedValue is int parentId ? parentId : 0,
                 ChildItemId = cmbChildItem.SelectedValue is int childId ? childId : 0,
-                RequiredQty = requiredQty
+                RequiredQty = requiredQty,
+                UseYn = chkUseYn.Checked ? "Y" : "N"
             };
+
+            // 사용 안 함으로 바꾸면 목록에서 사라지므로 한 번 더 확인
+            if (isEdit && newBom.UseYn == "N" &&
+                MessageBox.Show(
+                    "사용 안 함으로 저장하면 목록에서 사라지며 이 화면에서 되돌릴 수 없습니다.\n계속할까요?",
+                    "확인", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            {
+                return;
+            }
 
             try
             {
-                _itemBOMService.RegisterItemBOM(newBom);
+                if (isEdit)
+                {
+                    _itemBOMService.UpdateItemBOM(newBom);
+                }
+                else
+                {
+                    _itemBOMService.RegisterItemBOM(newBom);
+                }
 
                 MessageBox.Show(
-                    "BOM이 정상적으로 등록되었습니다.",
-                    "등록 완료", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    isEdit ? "BOM이 정상적으로 수정되었습니다." : "BOM이 정상적으로 등록되었습니다.",
+                    "저장 완료", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 ClearInputFields();
                 LoadBomGrid();
@@ -152,9 +189,36 @@ namespace MonamiMes.WinForms.UI
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "BOM 등록 중 오류가 발생했습니다.\n" + ex.Message,
-                    "등록 오류", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    (isEdit ? "BOM 수정" : "BOM 등록") + " 중 오류가 발생했습니다.\n" + ex.Message,
+                    "저장 오류", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        /// <summary>
+        /// 목록에서 행을 선택(클릭/방향키)하면 입력란에 값을 채우고 수정 모드로 전환합니다.
+        /// 상위품목과 구성품목은 BOM의 조합 키이므로 수정 모드에서는 잠급니다.
+        /// 목록 로드 직후의 자동 선택은 무시합니다.
+        /// </summary>
+        private void dgvBomList_SelectionChanged(object? sender, EventArgs e)
+        {
+            if (_isBindingGrid || dgvBomList.SelectedRows.Count == 0)
+            {
+                return;
+            }
+
+            if (dgvBomList.SelectedRows[0].DataBoundItem is not ItemBOMDto row)
+            {
+                return;
+            }
+
+            _editingBomId = row.BomId;
+            cmbParentItem.SelectedValue = row.ParentItemId;
+            cmbChildItem.SelectedValue = row.ChildItemId;
+            cmbParentItem.Enabled = false;    // 상위품목/구성품목은 수정 불가
+            cmbChildItem.Enabled = false;
+            txtRequiredQty.Text = row.RequiredQty.ToString(CultureInfo.InvariantCulture);
+            chkUseYn.Checked = row.UseYn == "Y";
+            btnSaveBom.Text = "수정 저장";
         }
 
         /// <summary>
@@ -163,6 +227,7 @@ namespace MonamiMes.WinForms.UI
         private void btnClearInput_Click(object sender, EventArgs e)
         {
             ClearInputFields();
+            dgvBomList.ClearSelection();
         }
 
         /// <summary>
@@ -170,10 +235,16 @@ namespace MonamiMes.WinForms.UI
         /// </summary>
         private void ClearInputFields()
         {
+            _editingBomId = 0;
+            cmbParentItem.Enabled = true;
+            cmbChildItem.Enabled = true;
+            btnSaveBom.Text = "등록";
+
             if (cmbParentItem.Items.Count > 0) cmbParentItem.SelectedIndex = 0;
             if (cmbChildItem.Items.Count > 0) cmbChildItem.SelectedIndex = 0;
 
             txtRequiredQty.Text = "1";
+            chkUseYn.Checked = true;
             txtRequiredQty.Focus();
         }
 

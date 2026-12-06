@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Microsoft.Data.SqlClient;
 using MonamiMes.WinForms.Models;
@@ -97,6 +97,41 @@ namespace MonamiMes.WinForms.Repositories
                 catch (SqlException ex)
                 {
                     throw new Exception("LOT유형 코드 중복 확인 중 오류가 발생했습니다.", ex);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 기존 LOT유형의 수정 가능 항목을 UPDATE 합니다. 식별 코드는 변경하지 않습니다.
+        /// </summary>
+        /// <exception cref="ArgumentException">수정 대상이 존재하지 않는 경우</exception>
+        public void Update(LotTypeMasterDto lotType)
+        {
+            const string query = @"
+                UPDATE dbo.LotTypeMaster
+                SET LotTypeName = @LotTypeName,
+                    UseYn = @UseYn
+                WHERE LotTypeId = @LotTypeId;";
+
+            using (var connection = new SqlConnection(DbConfig.ConnectionString))
+            using (var command = new SqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@LotTypeId", lotType.LotTypeId);
+                command.Parameters.AddWithValue("@LotTypeName", lotType.LotTypeName);
+                command.Parameters.AddWithValue("@UseYn", lotType.UseYn);
+
+                try
+                {
+                    connection.Open();
+
+                    if (command.ExecuteNonQuery() == 0)
+                    {
+                        throw new ArgumentException("수정할 LOT유형 정보를 찾을 수 없습니다. 목록을 다시 조회해주세요.");
+                    }
+                }
+                catch (SqlException ex)
+                {
+                    throw new Exception("LOT유형 수정 중 오류가 발생했습니다.", ex);
                 }
             }
         }

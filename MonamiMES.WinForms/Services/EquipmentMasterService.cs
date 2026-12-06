@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using MonamiMes.WinForms.Models;
 using MonamiMes.WinForms.Repositories;
@@ -68,6 +68,44 @@ namespace MonamiMes.WinForms.Services
 
             // 4. 검증 통과 시 등록 실행
             _equipmentMasterRepository.Insert(equipment);
+        }
+
+        /// <summary>
+        /// 기존 설비의 설비명/소속공정/사용여부를 수정합니다. 설비코드는 변경할 수 없으며,
+        /// 실적 이력이 있는 설비는 소속공정을 바꿀 수 없습니다.
+        /// </summary>
+        /// <exception cref="ArgumentException">필수값이 비어있거나, 수정 대상이 없거나, 실적 이력이 있는 설비의 공정을 바꾸려는 경우</exception>
+        public void UpdateEquipmentMaster(EquipmentMasterDto equipment)
+        {
+            if (equipment.EquipmentId <= 0)
+            {
+                throw new ArgumentException("수정할 설비를 목록에서 선택해주세요.");
+            }
+
+            if (string.IsNullOrWhiteSpace(equipment.EquipmentName))
+            {
+                throw new ArgumentException("설비명은 필수 입력 항목입니다.");
+            }
+
+            if (equipment.ProcessId <= 0)
+            {
+                throw new ArgumentException("소속 공정을 선택해야 합니다.");
+            }
+
+            int? currentProcessId = _equipmentMasterRepository.GetProcessId(equipment.EquipmentId);
+
+            if (currentProcessId == null)
+            {
+                throw new ArgumentException("수정할 설비 정보를 찾을 수 없습니다. 목록을 다시 조회해주세요.");
+            }
+
+            if (currentProcessId != equipment.ProcessId && _equipmentMasterRepository.HasResultHistory(equipment.EquipmentId))
+            {
+                throw new ArgumentException(
+                    "실적 이력이 있는 설비는 소속공정을 변경할 수 없습니다.");
+            }
+
+            _equipmentMasterRepository.Update(equipment);
         }
     }
 }

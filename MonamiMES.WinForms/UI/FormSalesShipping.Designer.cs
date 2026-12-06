@@ -29,7 +29,6 @@
         private void InitializeComponent()
         {
             grpShippingInput = new GroupBox();
-            btnClearInput = new Button();
             btnSaveShipping = new Button();
             numShippedQty = new NumericUpDown();
             cmbSo = new ComboBox();
@@ -44,7 +43,6 @@
             // 
             // grpShippingInput
             // 
-            grpShippingInput.Controls.Add(btnClearInput);
             grpShippingInput.Controls.Add(btnSaveShipping);
             grpShippingInput.Controls.Add(numShippedQty);
             grpShippingInput.Controls.Add(cmbSo);
@@ -58,19 +56,9 @@
             grpShippingInput.TabStop = false;
             grpShippingInput.Text = "영업출하 입력";
             // 
-            // btnClearInput
-            // 
-            btnClearInput.Location = new Point(798, 70);
-            btnClearInput.Name = "btnClearInput";
-            btnClearInput.Size = new Size(75, 23);
-            btnClearInput.TabIndex = 5;
-            btnClearInput.Text = "초기화";
-            btnClearInput.UseVisualStyleBackColor = true;
-            btnClearInput.Click += btnClearInput_Click;
-            // 
             // btnSaveShipping
             // 
-            btnSaveShipping.Location = new Point(798, 41);
+            btnSaveShipping.Location = new Point(798, 44);
             btnSaveShipping.Name = "btnSaveShipping";
             btnSaveShipping.Size = new Size(75, 23);
             btnSaveShipping.TabIndex = 4;
@@ -163,7 +151,6 @@
         private Button btnSaveShipping;
         private NumericUpDown numShippedQty;
         private ComboBox cmbSo;
-        private Button btnClearInput;
         private Microsoft.Data.SqlClient.SqlCommand sqlCommand1;
         private DataGridView dgvShippingList;
     }

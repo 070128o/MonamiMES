@@ -1,4 +1,4 @@
-﻿namespace MonamiMes.WinForms.UI
+namespace MonamiMes.WinForms.UI
 {
     partial class FormAssemblyResult
     {
@@ -29,7 +29,6 @@
         private void InitializeComponent()
         {
             grpResultInput = new GroupBox();
-            btnClearInput = new Button();
             btnSaveResult = new Button();
             numGoodQty = new NumericUpDown();
             label4 = new Label();
@@ -60,7 +59,6 @@
             // 
             // grpResultInput
             // 
-            grpResultInput.Controls.Add(btnClearInput);
             grpResultInput.Controls.Add(btnSaveResult);
             grpResultInput.Controls.Add(numGoodQty);
             grpResultInput.Controls.Add(label4);
@@ -87,16 +85,6 @@
             grpResultInput.TabIndex = 0;
             grpResultInput.TabStop = false;
             grpResultInput.Text = "조립/검사실적 입력";
-            // 
-            // btnClearInput
-            // 
-            btnClearInput.Location = new Point(923, 250);
-            btnClearInput.Name = "btnClearInput";
-            btnClearInput.Size = new Size(75, 23);
-            btnClearInput.TabIndex = 21;
-            btnClearInput.Text = "초기화";
-            btnClearInput.UseVisualStyleBackColor = true;
-            btnClearInput.Click += btnClearInput_Click;
             // 
             // btnSaveResult
             // 
@@ -327,7 +315,6 @@
         private ComboBox cmbEquipment;
         private Label label10;
         private Label label9;
-        private Button btnClearInput;
         private Button btnSaveResult;
         private DataGridView dgvResultList;
     }

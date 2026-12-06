@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows.Forms;
 using MonamiMes.WinForms.Models;
 using MonamiMes.WinForms.Services;
@@ -8,10 +8,13 @@ namespace MonamiMes.WinForms.UI
     public partial class FormLotRegTypeMaster : Form
     {
         private readonly LotRegTypeMasterService _lotRegTypeMasterService;
+        private int _editingLotRegTypeId;      // 0이면 신규 등록 모드, 0보다 크면 수정 모드
+        private bool _isBindingGrid;  // 목록 로드 중 자동 선택으로 수정 모드가 켜지는 것을 막는 플래그
 
         public FormLotRegTypeMaster()
         {
             InitializeComponent();
+            dgvLotRegTypeList.SelectionChanged += dgvLotRegTypeList_SelectionChanged;
             _lotRegTypeMasterService = new LotRegTypeMasterService();
         }
 
@@ -27,6 +30,20 @@ namespace MonamiMes.WinForms.UI
         /// LOT등록유형 목록을 다시 조회하여 그리드를 새로고침합니다.
         /// </summary>
         private void LoadLotRegTypeGrid()
+        {
+            _isBindingGrid = true;
+            try
+            {
+                LoadLotRegTypeGridCore();
+                dgvLotRegTypeList.ClearSelection();
+            }
+            finally
+            {
+                _isBindingGrid = false;
+            }
+        }
+
+        private void LoadLotRegTypeGridCore()
         {
             try
             {
@@ -51,20 +68,39 @@ namespace MonamiMes.WinForms.UI
         /// </summary>
         private void btnSaveLotRegType_Click(object sender, EventArgs e)
         {
+            bool isEdit = _editingLotRegTypeId > 0;
+
             var newLotRegType = new LotRegTypeMasterDto
             {
+                LotRegTypeId = _editingLotRegTypeId,
                 LotRegTypeCode = txtLotRegTypeCode.Text.Trim(),
                 LotRegTypeName = txtLotRegTypeName.Text.Trim(),
                 UseYn = chkUseYn.Checked ? "Y" : "N"
             };
 
+            // 사용 안 함으로 바꾸면 목록에서 사라지므로 한 번 더 확인
+            if (isEdit && newLotRegType.UseYn == "N" &&
+                MessageBox.Show(
+                    "사용 안 함으로 저장하면 목록에서 사라지며 이 화면에서 되돌릴 수 없습니다.\n계속할까요?",
+                    "확인", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            {
+                return;
+            }
+
             try
             {
-                _lotRegTypeMasterService.RegisterLotRegTypeMaster(newLotRegType);
+                if (isEdit)
+                {
+                    _lotRegTypeMasterService.UpdateLotRegTypeMaster(newLotRegType);
+                }
+                else
+                {
+                    _lotRegTypeMasterService.RegisterLotRegTypeMaster(newLotRegType);
+                }
 
                 MessageBox.Show(
-                    "LOT등록유형이 정상적으로 등록되었습니다.",
-                    "등록 완료", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    isEdit ? "LOT수정유형이 정상적으로 수정되었습니다." : "LOT등록유형이 정상적으로 등록되었습니다.",
+                    "저장 완료", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 ClearInputFields();
                 LoadLotRegTypeGrid();
@@ -78,9 +114,33 @@ namespace MonamiMes.WinForms.UI
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "LOT등록유형 등록 중 오류가 발생했습니다.\n" + ex.Message,
-                    "등록 오류", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    (isEdit ? "LOT등록유형 수정" : "LOT등록유형 등록") + " 중 오류가 발생했습니다.\n" + ex.Message,
+                    "저장 오류", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        /// <summary>
+        /// 목록에서 행을 선택(클릭/방향키)하면 입력란에 값을 채우고 수정 모드로 전환합니다.
+        /// 목록 로드 직후의 자동 선택은 무시합니다.
+        /// </summary>
+        private void dgvLotRegTypeList_SelectionChanged(object? sender, EventArgs e)
+        {
+            if (_isBindingGrid || dgvLotRegTypeList.SelectedRows.Count == 0)
+            {
+                return;
+            }
+
+            if (dgvLotRegTypeList.SelectedRows[0].DataBoundItem is not LotRegTypeMasterDto row)
+            {
+                return;
+            }
+
+            _editingLotRegTypeId = row.LotRegTypeId;
+            txtLotRegTypeCode.Text = row.LotRegTypeCode;
+            txtLotRegTypeCode.ReadOnly = true;   // LOT등록유형 코드는 수정 불가
+            txtLotRegTypeName.Text = row.LotRegTypeName;
+            chkUseYn.Checked = row.UseYn == "Y";
+            btnSaveLotRegType.Text = "수정 저장";
         }
 
         /// <summary>
@@ -89,6 +149,7 @@ namespace MonamiMes.WinForms.UI
         private void btnClearInput_Click(object sender, EventArgs e)
         {
             ClearInputFields();
+            dgvLotRegTypeList.ClearSelection();
         }
 
         /// <summary>
@@ -96,6 +157,10 @@ namespace MonamiMes.WinForms.UI
         /// </summary>
         private void ClearInputFields()
         {
+            _editingLotRegTypeId = 0;
+            txtLotRegTypeCode.ReadOnly = false;
+            btnSaveLotRegType.Text = "저장";
+
             txtLotRegTypeCode.Clear();
             txtLotRegTypeName.Clear();
             chkUseYn.Checked = true;

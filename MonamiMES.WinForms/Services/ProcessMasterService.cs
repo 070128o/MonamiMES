@@ -67,6 +67,44 @@ namespace MonamiMes.WinForms.Services
             // 4. 검증 통과 시 등록 실행
             _processMasterRepository.Insert(process);
         }
+
+        /// <summary>
+        /// 기존 공정의 공정명/공정구분/사용여부를 수정합니다. 공정코드는 변경할 수 없으며,
+        /// 설비·공정순서·작업지시에서 사용 중인 공정은 공정구분을 바꿀 수 없습니다.
+        /// </summary>
+        /// <exception cref="ArgumentException">필수값이 비어있거나, 수정 대상이 없거나, 사용 중인 공정의 구분을 바꾸려는 경우</exception>
+        public void UpdateProcessMaster(ProcessMasterDto process)
+        {
+            if (process.ProcessId <= 0)
+            {
+                throw new ArgumentException("수정할 공정을 목록에서 선택해주세요.");
+            }
+
+            if (string.IsNullOrWhiteSpace(process.ProcessName))
+            {
+                throw new ArgumentException("공정명은 필수 입력 항목입니다.");
+            }
+
+            if (Array.IndexOf(ValidProcessTypes, process.ProcessType) < 0)
+            {
+                throw new ArgumentException("공정구분은 사출, 조립/검사 중 하나여야 합니다.");
+            }
+
+            string? currentType = _processMasterRepository.GetProcessType(process.ProcessId);
+
+            if (currentType == null)
+            {
+                throw new ArgumentException("수정할 공정 정보를 찾을 수 없습니다. 목록을 다시 조회해주세요.");
+            }
+
+            if (currentType != process.ProcessType && _processMasterRepository.IsProcessReferenced(process.ProcessId))
+            {
+                throw new ArgumentException(
+                    "설비, 공정순서, 작업지시에서 사용 중인 공정은 공정구분을 변경할 수 없습니다.");
+            }
+
+            _processMasterRepository.Update(process);
+        }
     }
 }
 

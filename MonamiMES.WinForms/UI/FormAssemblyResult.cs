@@ -163,14 +163,6 @@ namespace MonamiMes.WinForms.UI
         }
 
         /// <summary>
-        /// 입력란을 모두 비웁니다.
-        /// </summary>
-        private void btnClearInput_Click(object sender, EventArgs e)
-        {
-            ClearInputFields();
-        }
-
-        /// <summary>
         /// 입력 컨트롤들을 기본값으로 초기화하는 공통 메서드입니다.
         /// </summary>
         private void ClearInputFields()

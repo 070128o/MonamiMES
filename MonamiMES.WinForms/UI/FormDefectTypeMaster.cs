@@ -13,10 +13,13 @@ namespace MonamiMes.WinForms.UI
     public partial class FormDefectTypeMaster : Form
     {
         private readonly DefectTypeMasterService _defectTypeMasterService;
+        private int _editingDefectTypeId;      // 0이면 신규 등록 모드, 0보다 크면 수정 모드
+        private bool _isBindingGrid;  // 목록 로드 중 자동 선택으로 수정 모드가 켜지는 것을 막는 플래그
 
         public FormDefectTypeMaster()
         {
             InitializeComponent();
+            dgvDefectTypeList.SelectionChanged += dgvDefectTypeList_SelectionChanged;
             _defectTypeMasterService = new DefectTypeMasterService();
         }
 
@@ -44,6 +47,20 @@ namespace MonamiMes.WinForms.UI
         /// 불량유형 목록을 다시 조회하여 그리드를 새로고침합니다.
         /// </summary>
         private void LoadDefectTypeGrid()
+        {
+            _isBindingGrid = true;
+            try
+            {
+                LoadDefectTypeGridCore();
+                dgvDefectTypeList.ClearSelection();
+            }
+            finally
+            {
+                _isBindingGrid = false;
+            }
+        }
+
+        private void LoadDefectTypeGridCore()
         {
             try
             {
@@ -73,21 +90,40 @@ namespace MonamiMes.WinForms.UI
         /// </summary>
         private void btnSaveDefectType_Click(object sender, EventArgs e)
         {
+            bool isEdit = _editingDefectTypeId > 0;
+
             var newDefectType = new DefectTypeMasterDto
             {
+                DefectTypeId = _editingDefectTypeId,
                 DefectCode = txtDefectCode.Text.Trim(),
                 DefectName = txtDefectName.Text.Trim(),
                 ProcessType = cmbProcessType.SelectedValue as string ?? string.Empty,
                 UseYn = chkUseYn.Checked ? "Y" : "N"
             };
 
+            // 사용 안 함으로 바꾸면 목록에서 사라지므로 한 번 더 확인
+            if (isEdit && newDefectType.UseYn == "N" &&
+                MessageBox.Show(
+                    "사용 안 함으로 저장하면 목록에서 사라지며 이 화면에서 되돌릴 수 없습니다.\n계속할까요?",
+                    "확인", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            {
+                return;
+            }
+
             try
             {
-                _defectTypeMasterService.RegisterDefectTypeMaster(newDefectType);
+                if (isEdit)
+                {
+                    _defectTypeMasterService.UpdateDefectTypeMaster(newDefectType);
+                }
+                else
+                {
+                    _defectTypeMasterService.RegisterDefectTypeMaster(newDefectType);
+                }
 
                 MessageBox.Show(
-                    "불량유형이 정상적으로 등록되었습니다.",
-                    "등록 완료",
+                    isEdit ? "불량유형이 정상적으로 수정되었습니다." : "불량유형이 정상적으로 등록되었습니다.",
+                    "저장 완료",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
 
@@ -105,11 +141,36 @@ namespace MonamiMes.WinForms.UI
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "불량유형 등록 중 오류가 발생했습니다.\n" + ex.Message,
-                    "등록 오류",
+                    (isEdit ? "불량유형 수정" : "불량유형 등록") + " 중 오류가 발생했습니다.\n" + ex.Message,
+                    "저장 오류",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
+        }
+
+        /// <summary>
+        /// 목록에서 행을 선택(클릭/방향키)하면 입력란에 값을 채우고 수정 모드로 전환합니다.
+        /// 목록 로드 직후의 자동 선택은 무시합니다.
+        /// </summary>
+        private void dgvDefectTypeList_SelectionChanged(object? sender, EventArgs e)
+        {
+            if (_isBindingGrid || dgvDefectTypeList.SelectedRows.Count == 0)
+            {
+                return;
+            }
+
+            if (dgvDefectTypeList.SelectedRows[0].DataBoundItem is not DefectTypeMasterDto row)
+            {
+                return;
+            }
+
+            _editingDefectTypeId = row.DefectTypeId;
+            txtDefectCode.Text = row.DefectCode;
+            txtDefectCode.ReadOnly = true;    // 불량코드는 수정 불가
+            txtDefectName.Text = row.DefectName;
+            cmbProcessType.SelectedValue = row.ProcessType;
+            chkUseYn.Checked = row.UseYn == "Y";
+            btnSaveDefectType.Text = "수정 저장";
         }
 
         /// <summary>
@@ -118,6 +179,7 @@ namespace MonamiMes.WinForms.UI
         private void btnClearInput_Click(object sender, EventArgs e)
         {
             ClearInputFields();
+            dgvDefectTypeList.ClearSelection();
         }
 
         /// <summary>
@@ -125,6 +187,10 @@ namespace MonamiMes.WinForms.UI
         /// </summary>
         private void ClearInputFields()
         {
+            _editingDefectTypeId = 0;
+            txtDefectCode.ReadOnly = false;
+            btnSaveDefectType.Text = "저장";
+
             txtDefectCode.Clear();
             txtDefectName.Clear();
             cmbProcessType.SelectedIndex = 0;

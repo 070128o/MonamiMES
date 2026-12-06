@@ -1,4 +1,4 @@
-﻿namespace MonamiMes.WinForms.UI
+namespace MonamiMes.WinForms.UI
 {
     partial class FormItemBOM
     {
@@ -31,6 +31,7 @@
             grpBomInput = new GroupBox();
             btnClearInput = new Button();
             btnSaveBom = new Button();
+            chkUseYn = new CheckBox();
             txtRequiredQty = new TextBox();
             cmbChildItem = new ComboBox();
             cmbParentItem = new ComboBox();
@@ -46,6 +47,7 @@
             // 
             grpBomInput.Controls.Add(btnClearInput);
             grpBomInput.Controls.Add(btnSaveBom);
+            grpBomInput.Controls.Add(chkUseYn);
             grpBomInput.Controls.Add(txtRequiredQty);
             grpBomInput.Controls.Add(cmbChildItem);
             grpBomInput.Controls.Add(cmbParentItem);
@@ -79,6 +81,18 @@
             btnSaveBom.Text = "등록";
             btnSaveBom.UseVisualStyleBackColor = true;
             btnSaveBom.Click += btnSaveBom_Click;
+            // 
+            // chkUseYn
+            // 
+            chkUseYn.AutoSize = true;
+            chkUseYn.Checked = true;
+            chkUseYn.CheckState = CheckState.Checked;
+            chkUseYn.Location = new Point(404, 81);
+            chkUseYn.Name = "chkUseYn";
+            chkUseYn.Size = new Size(62, 19);
+            chkUseYn.TabIndex = 8;
+            chkUseYn.Text = "사용함";
+            chkUseYn.UseVisualStyleBackColor = true;
             // 
             // txtRequiredQty
             // 
@@ -178,6 +192,7 @@
         private ComboBox cmbParentItem;
         private Button btnClearInput;
         private Button btnSaveBom;
+        private CheckBox chkUseYn;
         private TextBox txtRequiredQty;
         private DataGridView dgvBomList;
     }

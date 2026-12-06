@@ -67,5 +67,43 @@ namespace MonamiMes.WinForms.Services
             // 4. 검증 통과 시 등록 실행
             _defectTypeMasterRepository.Insert(defectType);
         }
+
+        /// <summary>
+        /// 기존 불량유형의 불량명/발생공정구분/사용여부를 수정합니다. 불량코드는 변경할 수 없으며,
+        /// 실적·불량등록에서 사용 중인 불량유형은 공정구분을 바꿀 수 없습니다.
+        /// </summary>
+        /// <exception cref="ArgumentException">필수값이 비어있거나, 수정 대상이 없거나, 사용 중인 불량유형의 구분을 바꾸려는 경우</exception>
+        public void UpdateDefectTypeMaster(DefectTypeMasterDto defectType)
+        {
+            if (defectType.DefectTypeId <= 0)
+            {
+                throw new ArgumentException("수정할 불량유형을 목록에서 선택해주세요.");
+            }
+
+            if (string.IsNullOrWhiteSpace(defectType.DefectName))
+            {
+                throw new ArgumentException("불량유형명은 필수 입력 항목입니다.");
+            }
+
+            if (Array.IndexOf(ValidProcessTypes, defectType.ProcessType) < 0)
+            {
+                throw new ArgumentException("발생공정구분은 사출, 조립/검사 중 하나여야 합니다.");
+            }
+
+            string? currentType = _defectTypeMasterRepository.GetProcessType(defectType.DefectTypeId);
+
+            if (currentType == null)
+            {
+                throw new ArgumentException("수정할 불량유형 정보를 찾을 수 없습니다. 목록을 다시 조회해주세요.");
+            }
+
+            if (currentType != defectType.ProcessType && _defectTypeMasterRepository.IsDefectTypeReferenced(defectType.DefectTypeId))
+            {
+                throw new ArgumentException(
+                    "실적 또는 불량등록에서 사용 중인 불량유형은 공정구분을 변경할 수 없습니다.");
+            }
+
+            _defectTypeMasterRepository.Update(defectType);
+        }
     }
 }

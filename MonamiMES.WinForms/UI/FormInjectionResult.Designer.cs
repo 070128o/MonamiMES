@@ -1,4 +1,4 @@
-﻿namespace MonamiMes.WinForms.UI
+namespace MonamiMes.WinForms.UI
 {
     partial class FormInjectionResult
     {
@@ -29,7 +29,6 @@
         private void InitializeComponent()
         {
             grpResultInput = new GroupBox();
-            btnClearInput = new Button();
             btnSaveResult = new Button();
             cmbDefectType = new ComboBox();
             label8 = new Label();
@@ -57,7 +56,6 @@
             // 
             // grpResultInput
             // 
-            grpResultInput.Controls.Add(btnClearInput);
             grpResultInput.Controls.Add(btnSaveResult);
             grpResultInput.Controls.Add(cmbDefectType);
             grpResultInput.Controls.Add(label8);
@@ -82,16 +80,6 @@
             grpResultInput.TabIndex = 0;
             grpResultInput.TabStop = false;
             grpResultInput.Text = "사출실적 입력";
-            // 
-            // btnClearInput
-            // 
-            btnClearInput.Location = new Point(897, 228);
-            btnClearInput.Name = "btnClearInput";
-            btnClearInput.Size = new Size(75, 23);
-            btnClearInput.TabIndex = 18;
-            btnClearInput.Text = "초기화";
-            btnClearInput.UseVisualStyleBackColor = true;
-            btnClearInput.Click += btnClearInput_Click;
             // 
             // btnSaveResult
             // 
@@ -299,7 +287,6 @@
         private ComboBox cmbEquipment;
         private Label label3;
         private ComboBox cmbProcess;
-        private Button btnClearInput;
         private Button btnSaveResult;
         private ComboBox cmbDefectType;
         private Label label8;

@@ -1,4 +1,4 @@
-﻿namespace MonamiMes.WinForms.UI
+namespace MonamiMes.WinForms.UI
 {
     partial class FormPurchaseReceiving
     {
@@ -34,7 +34,6 @@
             numReceivedQty = new NumericUpDown();
             cmbPo = new ComboBox();
             btnSaveReceiving = new Button();
-            btnClearInput = new Button();
             dgvReceivingList = new DataGridView();
             grpReceivingInput.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numReceivedQty).BeginInit();
@@ -43,7 +42,6 @@
             // 
             // grpReceivingInput
             // 
-            grpReceivingInput.Controls.Add(btnClearInput);
             grpReceivingInput.Controls.Add(btnSaveReceiving);
             grpReceivingInput.Controls.Add(cmbPo);
             grpReceivingInput.Controls.Add(numReceivedQty);
@@ -96,23 +94,13 @@
             // 
             // btnSaveReceiving
             // 
-            btnSaveReceiving.Location = new Point(830, 40);
+            btnSaveReceiving.Location = new Point(830, 44);
             btnSaveReceiving.Name = "btnSaveReceiving";
             btnSaveReceiving.Size = new Size(75, 23);
             btnSaveReceiving.TabIndex = 4;
             btnSaveReceiving.Text = "등록";
             btnSaveReceiving.UseVisualStyleBackColor = true;
             btnSaveReceiving.Click += btnSaveReceiving_Click;
-            // 
-            // btnClearInput
-            // 
-            btnClearInput.Location = new Point(830, 69);
-            btnClearInput.Name = "btnClearInput";
-            btnClearInput.Size = new Size(75, 23);
-            btnClearInput.TabIndex = 5;
-            btnClearInput.Text = "초기화";
-            btnClearInput.UseVisualStyleBackColor = true;
-            btnClearInput.Click += btnClearInput_Click;
             // 
             // dgvReceivingList
             // 
@@ -154,7 +142,6 @@
         private GroupBox grpReceivingInput;
         private Label label2;
         private Label label1;
-        private Button btnClearInput;
         private Button btnSaveReceiving;
         private ComboBox cmbPo;
         private NumericUpDown numReceivedQty;

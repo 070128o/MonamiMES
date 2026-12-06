@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows.Forms;
 using MonamiMes.WinForms.Models;
 using MonamiMes.WinForms.Services;
@@ -8,10 +8,13 @@ namespace MonamiMes.WinForms.UI
     public partial class FormCommonCode : Form
     {
         private readonly CommonCodeService _commonCodeService;
+        private int _editingCommonCodeId;      // 0이면 신규 등록 모드, 0보다 크면 수정 모드
+        private bool _isBindingGrid;  // 목록 로드 중 자동 선택으로 수정 모드가 켜지는 것을 막는 플래그
 
         public FormCommonCode()
         {
             InitializeComponent();
+            dgvCommonCodeList.SelectionChanged += dgvCommonCodeList_SelectionChanged;
             _commonCodeService = new CommonCodeService();
         }
 
@@ -27,6 +30,20 @@ namespace MonamiMes.WinForms.UI
         /// 공통코드 목록을 다시 조회하여 그리드를 새로고침합니다.
         /// </summary>
         private void LoadCommonCodeGrid()
+        {
+            _isBindingGrid = true;
+            try
+            {
+                LoadCommonCodeGridCore();
+                dgvCommonCodeList.ClearSelection();
+            }
+            finally
+            {
+                _isBindingGrid = false;
+            }
+        }
+
+        private void LoadCommonCodeGridCore()
         {
             try
             {
@@ -55,8 +72,11 @@ namespace MonamiMes.WinForms.UI
         /// </summary>
         private void btnSaveCommonCode_Click(object sender, EventArgs e)
         {
+            bool isEdit = _editingCommonCodeId > 0;
+
             var newCommonCode = new CommonCodeDto
             {
+                CommonCodeId = _editingCommonCodeId,
                 GroupCode = txtGroupCode.Text.Trim(),
                 DetailCode = txtDetailCode.Text.Trim(),
                 CodeName = txtCodeName.Text.Trim(),
@@ -64,13 +84,29 @@ namespace MonamiMes.WinForms.UI
                 UseYn = chkUseYn.Checked ? "Y" : "N"
             };
 
+            // 사용 안 함으로 바꾸면 목록에서 사라지므로 한 번 더 확인
+            if (isEdit && newCommonCode.UseYn == "N" &&
+                MessageBox.Show(
+                    "사용 안 함으로 저장하면 목록에서 사라지며 이 화면에서 되돌릴 수 없습니다.\n계속할까요?",
+                    "확인", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            {
+                return;
+            }
+
             try
             {
-                _commonCodeService.RegisterCommonCode(newCommonCode);
+                if (isEdit)
+                {
+                    _commonCodeService.UpdateCommonCode(newCommonCode);
+                }
+                else
+                {
+                    _commonCodeService.RegisterCommonCode(newCommonCode);
+                }
 
                 MessageBox.Show(
-                    "공통코드가 정상적으로 등록되었습니다.",
-                    "등록 완료",
+                    isEdit ? "공통코드가 정상적으로 수정되었습니다." : "공통코드가 정상적으로 등록되었습니다.",
+                    "저장 완료",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
 
@@ -88,11 +124,38 @@ namespace MonamiMes.WinForms.UI
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "공통코드 등록 중 오류가 발생했습니다.\n" + ex.Message,
-                    "등록 오류",
+                    (isEdit ? "공통코드 수정" : "공통코드 등록") + " 중 오류가 발생했습니다.\n" + ex.Message,
+                    "저장 오류",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
+        }
+
+        /// <summary>
+        /// 목록에서 행을 선택(클릭/방향키)하면 입력란에 값을 채우고 수정 모드로 전환합니다.
+        /// 목록 로드 직후의 자동 선택은 무시합니다.
+        /// </summary>
+        private void dgvCommonCodeList_SelectionChanged(object? sender, EventArgs e)
+        {
+            if (_isBindingGrid || dgvCommonCodeList.SelectedRows.Count == 0)
+            {
+                return;
+            }
+
+            if (dgvCommonCodeList.SelectedRows[0].DataBoundItem is not CommonCodeDto row)
+            {
+                return;
+            }
+
+            _editingCommonCodeId = row.CommonCodeId;
+            txtGroupCode.Text = row.GroupCode;
+            txtDetailCode.Text = row.DetailCode;
+            txtGroupCode.ReadOnly = true;     // 그룹코드 + 상세코드 조합은 수정 불가
+            txtDetailCode.ReadOnly = true;
+            txtCodeName.Text = row.CodeName;
+            numSortOrder.Value = Math.Clamp(row.SortOrder, (int)numSortOrder.Minimum, (int)numSortOrder.Maximum);
+            chkUseYn.Checked = row.UseYn == "Y";
+            btnSaveCommonCode.Text = "수정 저장";
         }
 
         /// <summary>
@@ -101,6 +164,7 @@ namespace MonamiMes.WinForms.UI
         private void btnClearInput_Click(object sender, EventArgs e)
         {
             ClearInputFields();
+            dgvCommonCodeList.ClearSelection();
         }
 
         /// <summary>
@@ -108,6 +172,11 @@ namespace MonamiMes.WinForms.UI
         /// </summary>
         private void ClearInputFields()
         {
+            _editingCommonCodeId = 0;
+            txtGroupCode.ReadOnly = false;
+            txtDetailCode.ReadOnly = false;
+            btnSaveCommonCode.Text = "저장";
+
             txtGroupCode.Clear();
             txtDetailCode.Clear();
             txtCodeName.Clear();
