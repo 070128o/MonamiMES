@@ -15,6 +15,7 @@ namespace MonamiMes.WinForms.UI
         private readonly ProcessMasterService _processMasterService;
         private int _editingProcessId;      // 0이면 신규 등록 모드, 0보다 크면 수정 모드
         private bool _isBindingGrid;  // 목록 로드 중 자동 선택으로 수정 모드가 켜지는 것을 막는 플래그
+        private ProcessMasterDto? _originalRow;   // 수정 모드에서 불러온 원본 값 (변경 여부 비교용)
 
         public FormProcessMaster()
         {
@@ -101,6 +102,20 @@ namespace MonamiMes.WinForms.UI
                 UseYn = chkUseYn.Checked ? "Y" : "N"
             };
 
+            // 수정 모드에서 아무 값도 바꾸지 않았다면 저장하지 않고 안내
+            if (isEdit && _originalRow != null &&
+                newProcess.ProcessName == _originalRow.ProcessName &&
+                newProcess.ProcessType == _originalRow.ProcessType &&
+                newProcess.UseYn == _originalRow.UseYn)
+            {
+                MessageBox.Show(
+                    "수정된 데이터가 없습니다.",
+                    "변경 없음",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
+            }
+
             // 사용 안 함으로 바꾸면 목록에서 사라지므로 한 번 더 확인
             if (isEdit && newProcess.UseYn == "N" &&
                 MessageBox.Show(
@@ -165,6 +180,7 @@ namespace MonamiMes.WinForms.UI
             }
 
             _editingProcessId = row.ProcessId;
+            _originalRow = row;
             txtProcessCode.Text = row.ProcessCode;
             txtProcessCode.ReadOnly = true;   // 공정코드는 수정 불가
             txtProcessName.Text = row.ProcessName;
@@ -188,6 +204,7 @@ namespace MonamiMes.WinForms.UI
         private void ClearInputFields()
         {
             _editingProcessId = 0;
+            _originalRow = null;
             txtProcessCode.ReadOnly = false;
             btnSaveProcess.Text = "저장";
 

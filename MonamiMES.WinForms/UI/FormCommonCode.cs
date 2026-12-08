@@ -10,6 +10,7 @@ namespace MonamiMes.WinForms.UI
         private readonly CommonCodeService _commonCodeService;
         private int _editingCommonCodeId;      // 0이면 신규 등록 모드, 0보다 크면 수정 모드
         private bool _isBindingGrid;  // 목록 로드 중 자동 선택으로 수정 모드가 켜지는 것을 막는 플래그
+        private CommonCodeDto? _originalRow;   // 수정 모드에서 불러온 원본 값 (변경 여부 비교용)
 
         public FormCommonCode()
         {
@@ -84,6 +85,20 @@ namespace MonamiMes.WinForms.UI
                 UseYn = chkUseYn.Checked ? "Y" : "N"
             };
 
+            // 수정 모드에서 아무 값도 바꾸지 않았다면 저장하지 않고 안내
+            if (isEdit && _originalRow != null &&
+                newCommonCode.CodeName == _originalRow.CodeName &&
+                newCommonCode.SortOrder == _originalRow.SortOrder &&
+                newCommonCode.UseYn == _originalRow.UseYn)
+            {
+                MessageBox.Show(
+                    "수정된 데이터가 없습니다.",
+                    "변경 없음",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
+            }
+
             // 사용 안 함으로 바꾸면 목록에서 사라지므로 한 번 더 확인
             if (isEdit && newCommonCode.UseYn == "N" &&
                 MessageBox.Show(
@@ -148,6 +163,7 @@ namespace MonamiMes.WinForms.UI
             }
 
             _editingCommonCodeId = row.CommonCodeId;
+            _originalRow = row;
             txtGroupCode.Text = row.GroupCode;
             txtDetailCode.Text = row.DetailCode;
             txtGroupCode.ReadOnly = true;     // 그룹코드 + 상세코드 조합은 수정 불가
@@ -173,6 +189,7 @@ namespace MonamiMes.WinForms.UI
         private void ClearInputFields()
         {
             _editingCommonCodeId = 0;
+            _originalRow = null;
             txtGroupCode.ReadOnly = false;
             txtDetailCode.ReadOnly = false;
             btnSaveCommonCode.Text = "저장";

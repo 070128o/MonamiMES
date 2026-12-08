@@ -16,6 +16,7 @@ namespace MonamiMes.WinForms.UI
         private int _editingEquipmentId;      // 0이면 신규 등록 모드, 0보다 크면 수정 모드
         private int _editingProcessId;   // 수정 대상 설비의 현재 소속공정 (콤보에 없는 비활성 공정일 때 유지용)
         private bool _isBindingGrid;  // 목록 로드 중 자동 선택으로 수정 모드가 켜지는 것을 막는 플래그
+        private EquipmentMasterDto? _originalRow;   // 수정 모드에서 불러온 원본 값 (변경 여부 비교용)
 
         public FormEquipmentMaster()
         {
@@ -115,6 +116,20 @@ namespace MonamiMes.WinForms.UI
                 UseYn = chkUseYn.Checked ? "Y" : "N"
             };
 
+            // 수정 모드에서 아무 값도 바꾸지 않았다면 저장하지 않고 안내
+            if (isEdit && _originalRow != null &&
+                newEquipment.EquipmentName == _originalRow.EquipmentName &&
+                newEquipment.ProcessId == _originalRow.ProcessId &&
+                newEquipment.UseYn == _originalRow.UseYn)
+            {
+                MessageBox.Show(
+                    "수정된 데이터가 없습니다.",
+                    "변경 없음",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
+            }
+
             // 사용 안 함으로 바꾸면 목록에서 사라지므로 한 번 더 확인
             if (isEdit && newEquipment.UseYn == "N" &&
                 MessageBox.Show(
@@ -179,6 +194,7 @@ namespace MonamiMes.WinForms.UI
             }
 
             _editingEquipmentId = row.EquipmentId;
+            _originalRow = row;
             _editingProcessId = row.ProcessId;
             txtEquipmentCode.Text = row.EquipmentCode;
             txtEquipmentCode.ReadOnly = true;   // 설비코드는 수정 불가
@@ -203,6 +219,7 @@ namespace MonamiMes.WinForms.UI
         private void ClearInputFields()
         {
             _editingEquipmentId = 0;
+            _originalRow = null;
             txtEquipmentCode.ReadOnly = false;
             _editingProcessId = 0;
             btnSaveEquipment.Text = "저장";

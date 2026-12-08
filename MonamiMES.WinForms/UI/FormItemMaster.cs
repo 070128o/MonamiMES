@@ -14,6 +14,7 @@ namespace MonamiMes.WinForms.UI
 
         // 목록 로드 중 자동 선택으로 수정 모드가 켜지는 것을 막는 플래그
         private bool _isBindingGrid;
+        private ItemMasterDto? _originalRow;   // 수정 모드에서 불러온 원본 값 (변경 여부 비교용)
 
         public FormItemMaster()
         {
@@ -102,6 +103,7 @@ namespace MonamiMes.WinForms.UI
             }
 
             _editingItemId = item.ItemId;
+            _originalRow = item;
             txtItemCode.Text = item.ItemCode;
             txtItemCode.ReadOnly = true;
             txtItemName.Text = item.ItemName;
@@ -129,6 +131,22 @@ namespace MonamiMes.WinForms.UI
                 SafetyStock = (int)numSafetyStock.Value,
                 UseYn = chkUseYn.Checked ? "Y" : "N"
             };
+
+            // 수정 모드에서 아무 값도 바꾸지 않았다면 저장하지 않고 안내
+            if (isEdit && _originalRow != null &&
+                item.ItemName == _originalRow.ItemName &&
+                item.ItemType == _originalRow.ItemType &&
+                item.Unit == _originalRow.Unit &&
+                item.SafetyStock == _originalRow.SafetyStock &&
+                item.UseYn == _originalRow.UseYn)
+            {
+                MessageBox.Show(
+                    "수정된 데이터가 없습니다.",
+                    "변경 없음",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
+            }
 
             // 사용 안 함으로 바꾸면 목록에서 사라지므로 한 번 더 확인
             if (isEdit && item.UseYn == "N" &&
@@ -186,6 +204,7 @@ namespace MonamiMes.WinForms.UI
         private void ClearInputFields()
         {
             _editingItemId = 0;
+            _originalRow = null;
             txtItemCode.ReadOnly = false;
             btnSaveItem.Text = "저장";
 
